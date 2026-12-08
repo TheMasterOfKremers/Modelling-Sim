@@ -1,0 +1,3420 @@
+(* Content-type: application/vnd.wolfram.mathematica *)
+
+(*** Wolfram Notebook File ***)
+(* http://www.wolfram.com/nb *)
+
+(* CreatedBy='Wolfram 15.0' *)
+
+(*CacheID: 234*)
+(* Internal cache information:
+NotebookFileLineBreakTest
+NotebookFileLineBreakTest
+NotebookDataPosition[       154,          7]
+NotebookDataLength[    148191,       3412]
+NotebookOptionsPosition[    145336,       3349]
+NotebookOutlinePosition[    145766,       3366]
+CellTagsIndexPosition[    145723,       3363]
+WindowFrame->Normal*)
+
+(* Beginning of Notebook Content *)
+Notebook[{
+
+Cell[CellGroupData[{
+Cell["Stage 3: Introducing Ladybirds", "Title",
+ CellChangeTimes->{{4.0057204829254017`*^9, 
+  4.0057204919036446`*^9}},ExpressionUUID->"8c1fdcb6-49f0-e846-9cd9-\
+f045de5d47ea"],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+This notebook contains the graphical and mathematical analysis used to derive \
+the equations and graphs used in Stage 3 of the report
+Stage 3 pertains to a 3D system of plants and aphids and ladybirds
+The follows on directly from Stage 1 by introducing the ladybird species as a \
+predator to aphids
+The non-dimensional equations of motion for this system are defined in a \
+functions in the cell below:\
+\>", "Subsubsection",
+ CellChangeTimes->{{4.0057205036635723`*^9, 
+  4.005720575286772*^9}},ExpressionUUID->"3a1b4e1e-c2ec-894a-b476-\
+ed518e93ce67"],
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", " ", 
+   RowBox[{
+    RowBox[{
+     RowBox[{
+      RowBox[{"Stage", " ", "3"}], ":", " ", "x"}], " ", "=", " ", "plants"}],
+     ",", " ", 
+    RowBox[{"y", " ", "=", " ", "aphids"}], ",", " ", 
+    RowBox[{"z", " ", "=", " ", 
+     RowBox[{"ladybirds", "."}]}]}], " ", "*)"}], "\n", 
+  RowBox[{
+   RowBox[{
+    RowBox[{
+     RowBox[{"stage3RHS", "[", 
+      RowBox[{
+      "x_", ",", " ", "y_", ",", " ", "z_", ",", " ", "beta_", ",", " ", 
+       "eps_", ",", " ", "delta_", ",", " ", "eta_", ",", " ", "mu_", ",", 
+       " ", "nu_"}], "]"}], " ", ":=", " ", 
+     RowBox[{"{", "\n", "  ", 
+      RowBox[{
+       RowBox[{
+        RowBox[{"x", " ", 
+         RowBox[{"(", 
+          RowBox[{"1", " ", "-", " ", "x"}], ")"}]}], " ", "-", " ", 
+        RowBox[{"x", " ", 
+         RowBox[{"y", "/", 
+          RowBox[{"(", 
+           RowBox[{"beta", " ", "+", " ", "x"}], ")"}]}]}]}], ",", "\n", "  ", 
+       RowBox[{
+        RowBox[{"eps", " ", "x", " ", 
+         RowBox[{"y", "/", 
+          RowBox[{"(", 
+           RowBox[{"beta", " ", "+", " ", "x"}], ")"}]}]}], " ", "-", " ", 
+        RowBox[{"delta", " ", "y"}], " ", "-", " ", 
+        RowBox[{"y", " ", 
+         RowBox[{"z", "/", 
+          RowBox[{"(", 
+           RowBox[{"eta", " ", "+", " ", "y"}], ")"}]}]}]}], ",", "\n", "  ", 
+       RowBox[{
+        RowBox[{"mu", " ", "y", " ", 
+         RowBox[{"z", "/", 
+          RowBox[{"(", 
+           RowBox[{"eta", " ", "+", " ", "y"}], ")"}]}]}], " ", "-", " ", 
+        RowBox[{"nu", " ", "z"}]}]}], "\n", "}"}]}], ";"}], "\n", "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"stage3Equations", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"x_", ",", " ", "y_", ",", " ", "z_"}], "}"}], ",", " ", 
+       "tau_", ",", " ", "parameters_List"}], "]"}], " ", ":=", "\n", "  ", 
+     RowBox[{"Thread", "[", "\n", "    ", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"x", "'"}], "[", "tau", "]"}], ",", " ", 
+         RowBox[{
+          RowBox[{"y", "'"}], "[", "tau", "]"}], ",", " ", 
+         RowBox[{
+          RowBox[{"z", "'"}], "[", "tau", "]"}]}], "}"}], " ", "==", "\n", 
+       "      ", 
+       RowBox[{"stage3RHS", "[", 
+        RowBox[{
+         RowBox[{"x", "[", "tau", "]"}], ",", " ", 
+         RowBox[{"y", "[", "tau", "]"}], ",", " ", 
+         RowBox[{"z", "[", "tau", "]"}], ",", " ", 
+         RowBox[{"Sequence", " ", "@@", " ", "parameters"}]}], "]"}]}], "\n", 
+      "  ", "]"}]}], ";"}]}]}]], "Code",
+ CellChangeTimes->{4.005720590869835*^9},
+ CellLabel->"In[94]:=",ExpressionUUID->"11beee26-314b-6d48-98ff-c2798f1dc8c7"]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Using these equations we can generate a 3D trajectory plot which also shows a \
+trajectory from an initial position\
+\>", "Subsubsection",
+ CellChangeTimes->{{4.00572060975906*^9, 4.00572064220615*^9}, {
+  4.005720953177885*^9, 
+  4.005720954766348*^9}},ExpressionUUID->"91091a26-881c-9345-9ce4-\
+5dccffa2d635"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", " ", 
+   RowBox[{
+   "Shared", " ", "parameter", " ", "values", " ", "and", " ", "initial", " ", 
+    RowBox[{"conditions", "."}]}], " ", "*)"}], "\n", 
+  RowBox[{
+   RowBox[{
+    RowBox[{"stage3Beta", " ", "=", " ", "0.5"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"stage3Eps", " ", "=", " ", "1.3"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"stage3Delta", " ", "=", " ", "0.4"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"stage3Eta", " ", "=", " ", "0.4"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"stage3Mu", " ", "=", " ", "0.3"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"stage3Nu", " ", "=", " ", "0.096"}], ";"}], "\n", "\n", 
+   RowBox[{
+    RowBox[{"stage3X0", " ", "=", " ", "0.8"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"stage3Y0", " ", "=", " ", "0.34"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"stage3Z0", " ", "=", " ", "0.16"}], ";"}], "\n", 
+   RowBox[{
+    RowBox[{"stage3TauMax", " ", "=", " ", "500"}], ";"}], "\n", "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"stage3Parameters", "[", "]"}], " ", ":=", "\n", "  ", 
+     RowBox[{"{", 
+      RowBox[{
+      "stage3Beta", ",", " ", "stage3Eps", ",", " ", "stage3Delta", ",", " ", 
+       "stage3Eta", ",", " ", "stage3Mu", ",", " ", "stage3Nu"}], "}"}]}], 
+    ";"}], "\n", "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"stage3InitialPoint", "[", "]"}], " ", ":=", " ", 
+     RowBox[{"{", 
+      RowBox[{"stage3X0", ",", " ", "stage3Y0", ",", " ", "stage3Z0"}], 
+      "}"}]}], ";"}], "\n", "\n", 
+   RowBox[{
+    RowBox[{"stage3PlotRange", " ", "=", " ", 
+     RowBox[{"{", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"0", ",", " ", "1.2"}], "}"}], ",", " ", 
+       RowBox[{"{", 
+        RowBox[{"0", ",", " ", "1.2"}], "}"}], ",", " ", 
+       RowBox[{"{", 
+        RowBox[{"0", ",", " ", "1.0"}], "}"}]}], "}"}]}], ";"}], "\n", "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"stage3Slider", "[", 
+      RowBox[{"label_", ",", " ", "variable_", ",", " ", "limits_"}], "]"}], 
+     " ", ":=", " ", 
+     RowBox[{"{", "\n", "  ", 
+      RowBox[{"label", ",", " ", 
+       RowBox[{"Slider", "[", 
+        RowBox[{"variable", ",", " ", "limits"}], "]"}], ",", " ", 
+       "variable"}], "\n", "}"}]}], ";"}], "\n", "\n", 
+   RowBox[{"(*", " ", 
+    RowBox[{
+    "Return", " ", "the", " ", "trajectory", " ", "graphic", " ", "for", " ", 
+     "this", " ", "cell", " ", "and", " ", "later", " ", 
+     RowBox[{"overlays", "."}]}], " ", "*)"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"stage3TrajectoryPlot", "[", "]"}], " ", ":=", " ", 
+     RowBox[{"Module", "[", "\n", "  ", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+        "x", ",", " ", "y", ",", " ", "z", ",", " ", "tau", ",", " ", 
+         "initial", ",", " ", "endTime", ",", " ", "solution", ",", " ", 
+         "trajectory"}], "}"}], ",", "\n", "\n", "  ", 
+       RowBox[{
+        RowBox[{"initial", " ", "=", " ", 
+         RowBox[{"stage3InitialPoint", "[", "]"}]}], ";", "\n", "  ", 
+        RowBox[{"endTime", " ", "=", " ", "stage3TauMax"}], ";", "\n", "\n", 
+        "  ", 
+        RowBox[{"solution", " ", "=", " ", 
+         RowBox[{"NDSolveValue", "[", "\n", "    ", 
+          RowBox[{
+           RowBox[{"Join", "[", "\n", "      ", 
+            RowBox[{
+             RowBox[{"stage3Equations", "[", 
+              RowBox[{
+               RowBox[{"{", 
+                RowBox[{"x", ",", " ", "y", ",", " ", "z"}], "}"}], ",", " ", 
+               "tau", ",", " ", 
+               RowBox[{"stage3Parameters", "[", "]"}]}], "]"}], ",", "\n", 
+             "      ", 
+             RowBox[{"Thread", "[", 
+              RowBox[{
+               RowBox[{"{", 
+                RowBox[{
+                 RowBox[{"x", "[", "0", "]"}], ",", " ", 
+                 RowBox[{"y", "[", "0", "]"}], ",", " ", 
+                 RowBox[{"z", "[", "0", "]"}]}], "}"}], " ", "==", " ", 
+               "initial"}], "]"}]}], "\n", "    ", "]"}], ",", "\n", "    ", 
+           RowBox[{"{", 
+            RowBox[{"x", ",", " ", "y", ",", " ", "z"}], "}"}], ",", " ", 
+           RowBox[{"{", 
+            RowBox[{"tau", ",", " ", "0", ",", " ", "endTime"}], "}"}], ",", 
+           "\n", "    ", 
+           RowBox[{"MaxSteps", " ", "->", " ", "Infinity"}]}], "\n", "  ", 
+          "]"}]}], ";", "\n", "\n", "  ", 
+        RowBox[{"(*", " ", 
+         RowBox[{
+         "Check", " ", "that", " ", "the", " ", "solution", " ", "covers", " ",
+           "the", " ", "full", " ", "requested", " ", 
+          RowBox[{"time", "."}]}], " ", "*)"}], "\n", "  ", 
+        RowBox[{"If", "[", "\n", "    ", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"!", " ", 
+            RowBox[{"MatchQ", "[", 
+             RowBox[{"solution", ",", "\n", "        ", 
+              RowBox[{"{", 
+               RowBox[{
+               "_InterpolatingFunction", ",", " ", "_InterpolatingFunction", ",",
+                 " ", "_InterpolatingFunction"}], "}"}]}], "]"}]}], " ", "||",
+            "\n", "      ", 
+           RowBox[{
+            RowBox[{"Min", "[", 
+             RowBox[{"(", 
+              RowBox[{
+               RowBox[{
+                RowBox[{
+                 RowBox[{"#", "[", "\"\<Domain\>\"", "]"}], "[", 
+                 RowBox[{"[", 
+                  RowBox[{"1", ",", " ", "2"}], "]"}], "]"}], " ", "&"}], " ",
+                "/@", " ", "solution"}], ")"}], "]"}], " ", "<", " ", 
+            "endTime"}]}], ",", "\n", "    ", 
+          RowBox[{"Return", "[", "$Failed", "]"}]}], "\n", "  ", "]"}], ";", 
+        "\n", "\n", "  ", 
+        RowBox[{"trajectory", " ", "=", " ", 
+         RowBox[{"ParametricPlot3D", "[", "\n", "    ", 
+          RowBox[{
+           RowBox[{"Evaluate", "[", 
+            RowBox[{"(", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"#", "[", "tau", "]"}], " ", "&"}], " ", "/@", " ", 
+              "solution"}], ")"}], "]"}], ",", " ", 
+           RowBox[{"{", 
+            RowBox[{"tau", ",", " ", "0", ",", " ", "endTime"}], "}"}], ",", 
+           "\n", "    ", 
+           RowBox[{"PlotStyle", " ", "->", " ", 
+            RowBox[{"Directive", "[", 
+             RowBox[{"Blue", ",", " ", 
+              RowBox[{"AbsoluteThickness", "[", "3", "]"}]}], "]"}]}], ",", 
+           "\n", "    ", 
+           RowBox[{"PlotPoints", " ", "->", " ", "100"}], ",", "\n", "    ", 
+           RowBox[{"MaxRecursion", " ", "->", " ", "4"}]}], "\n", "  ", 
+          "]"}]}], ";", "\n", "\n", "  ", 
+        RowBox[{"Show", "[", "\n", "    ", 
+         RowBox[{"trajectory", ",", "\n", "    ", 
+          RowBox[{"Graphics3D", "[", 
+           RowBox[{"{", 
+            RowBox[{"Red", ",", " ", 
+             RowBox[{"AbsolutePointSize", "[", "9", "]"}], ",", " ", 
+             RowBox[{"Point", "[", "initial", "]"}]}], "}"}], "]"}], ",", 
+          "\n", "    ", 
+          RowBox[{"PlotRange", " ", "->", " ", "stage3PlotRange"}], ",", "\n",
+           "    ", 
+          RowBox[{"Axes", " ", "->", " ", "True"}], ",", "\n", "    ", 
+          RowBox[{"AxesLabel", " ", "->", " ", 
+           RowBox[{"{", "\n", "      ", 
+            RowBox[{
+             RowBox[{"Style", "[", 
+              
+              RowBox[{"\"\<Plant biomass, x\>\"", ",", " ", "26", ",", " ", 
+               "Bold"}], "]"}], ",", "\n", "      ", 
+             RowBox[{"Style", "[", 
+              
+              RowBox[{"\"\<Aphid abundance, y\>\"", ",", " ", "26", ",", " ", 
+               "Bold"}], "]"}], ",", "\n", "      ", 
+             RowBox[{"Style", "[", 
+              
+              RowBox[{"\"\<Ladybird abundance, z\>\"", ",", " ", "26", ",", 
+               " ", "Bold"}], "]"}]}], "\n", "    ", "}"}]}], ",", "\n", 
+          "    ", 
+          RowBox[{"TicksStyle", " ", "->", " ", 
+           RowBox[{"Directive", "[", 
+            RowBox[{"Black", ",", " ", "22"}], "]"}]}], ",", "\n", "    ", 
+          RowBox[{"SphericalRegion", " ", "->", " ", "True"}], ",", "\n", 
+          "    ", 
+          RowBox[{"ImageSize", " ", "->", " ", "750"}]}], "\n", "  ", 
+         "]"}]}]}], "\n", "]"}]}], ";"}], "\n", "\n", 
+   RowBox[{"Column", "[", 
+    RowBox[{"{", "\n", "  ", 
+     RowBox[{
+      RowBox[{"Grid", "[", 
+       RowBox[{
+        RowBox[{"{", "\n", "    ", 
+         RowBox[{
+          RowBox[{"stage3Slider", "[", 
+           RowBox[{"\"\<\[Beta]\>\"", ",", " ", 
+            RowBox[{"Dynamic", "[", "stage3Beta", "]"}], ",", " ", 
+            RowBox[{"{", 
+             RowBox[{"0.05", ",", " ", "2", ",", " ", "0.01"}], "}"}]}], 
+           "]"}], ",", "\n", "    ", 
+          RowBox[{"stage3Slider", "[", 
+           RowBox[{"\"\<\[Epsilon]\>\"", ",", " ", 
+            RowBox[{"Dynamic", "[", "stage3Eps", "]"}], ",", " ", 
+            RowBox[{"{", 
+             RowBox[{"0.05", ",", " ", "3", ",", " ", "0.01"}], "}"}]}], 
+           "]"}], ",", "\n", "    ", 
+          RowBox[{"stage3Slider", "[", 
+           RowBox[{"\"\<\[Delta]\>\"", ",", " ", 
+            RowBox[{"Dynamic", "[", "stage3Delta", "]"}], ",", " ", 
+            RowBox[{"{", 
+             RowBox[{"0.01", ",", " ", "2", ",", " ", "0.01"}], "}"}]}], 
+           "]"}], ",", "\n", "    ", 
+          RowBox[{"stage3Slider", "[", 
+           RowBox[{"\"\<\[Eta]\>\"", ",", " ", 
+            RowBox[{"Dynamic", "[", "stage3Eta", "]"}], ",", " ", 
+            RowBox[{"{", 
+             RowBox[{"0.02", ",", " ", "3", ",", " ", "0.01"}], "}"}]}], 
+           "]"}], ",", "\n", "    ", 
+          RowBox[{"stage3Slider", "[", 
+           RowBox[{"\"\<\[Mu]\>\"", ",", " ", 
+            RowBox[{"Dynamic", "[", "stage3Mu", "]"}], ",", " ", 
+            RowBox[{"{", 
+             RowBox[{"0.01", ",", " ", "2", ",", " ", "0.01"}], "}"}]}], 
+           "]"}], ",", "\n", "    ", 
+          RowBox[{"stage3Slider", "[", 
+           RowBox[{"\"\<\[Nu]\>\"", ",", " ", 
+            RowBox[{"Dynamic", "[", "stage3Nu", "]"}], ",", " ", 
+            RowBox[{"{", 
+             RowBox[{"0.001", ",", " ", "0.3", ",", " ", "0.001"}], "}"}]}], 
+           "]"}], ",", "\n", "    ", 
+          RowBox[{"stage3Slider", "[", 
+           RowBox[{
+            RowBox[{"Subscript", "[", 
+             RowBox[{"\"\<x\>\"", ",", " ", "0"}], "]"}], ",", " ", 
+            RowBox[{"Dynamic", "[", "stage3X0", "]"}], ",", " ", 
+            RowBox[{"{", 
+             RowBox[{"0", ",", " ", "1.2", ",", " ", "0.01"}], "}"}]}], "]"}],
+           ",", "\n", "    ", 
+          RowBox[{"stage3Slider", "[", 
+           RowBox[{
+            RowBox[{"Subscript", "[", 
+             RowBox[{"\"\<y\>\"", ",", " ", "0"}], "]"}], ",", " ", 
+            RowBox[{"Dynamic", "[", "stage3Y0", "]"}], ",", " ", 
+            RowBox[{"{", 
+             RowBox[{"0", ",", " ", "1.2", ",", " ", "0.01"}], "}"}]}], "]"}],
+           ",", "\n", "    ", 
+          RowBox[{"stage3Slider", "[", 
+           RowBox[{
+            RowBox[{"Subscript", "[", 
+             RowBox[{"\"\<z\>\"", ",", " ", "0"}], "]"}], ",", " ", 
+            RowBox[{"Dynamic", "[", "stage3Z0", "]"}], ",", " ", 
+            RowBox[{"{", 
+             RowBox[{"0", ",", " ", "1.5", ",", " ", "0.01"}], "}"}]}], "]"}],
+           ",", "\n", "    ", 
+          RowBox[{"stage3Slider", "[", 
+           RowBox[{"\"\<Simulation time\>\"", ",", " ", 
+            RowBox[{"Dynamic", "[", "stage3TauMax", "]"}], ",", " ", 
+            RowBox[{"{", 
+             RowBox[{"50", ",", " ", "1500", ",", " ", "50"}], "}"}]}], 
+           "]"}]}], "\n", "  ", "}"}], ",", " ", 
+        RowBox[{"Alignment", " ", "->", " ", "Left"}]}], "]"}], ",", "\n", 
+      "\n", "  ", 
+      RowBox[{"Dynamic", "[", "\n", "    ", 
+       RowBox[{
+        RowBox[{"Replace", "[", 
+         RowBox[{
+          RowBox[{"stage3TrajectoryPlot", "[", "]"}], ",", "\n", "      ", 
+          RowBox[{"$Failed", " ", "->", " ", 
+           RowBox[{"Style", "[", 
+            
+            RowBox[{"\"\<The trajectory integration ended early.\>\"", ",", 
+             " ", "16"}], "]"}]}]}], "\n", "    ", "]"}], ",", "\n", "    ", 
+        RowBox[{"TrackedSymbols", " ", ":>", " ", 
+         RowBox[{"{", "\n", "      ", 
+          RowBox[{
+          "stage3Beta", ",", " ", "stage3Eps", ",", " ", "stage3Delta", ",", 
+           " ", "stage3Eta", ",", " ", "stage3Mu", ",", " ", "stage3Nu", ",", 
+           "\n", "      ", "stage3X0", ",", " ", "stage3Y0", ",", " ", 
+           "stage3Z0", ",", " ", "stage3TauMax", ",", " ", 
+           "stage3PlotRange"}], "\n", "    ", "}"}]}], ",", "\n", "    ", 
+        RowBox[{"SynchronousUpdating", " ", "->", " ", "False"}]}], "\n", 
+       "  ", "]"}]}], "\n", "}"}], "]"}]}]}]], "Code",
+ CellChangeTimes->{
+  4.0057206622862015`*^9, {4.005720733704197*^9, 4.005720734077715*^9}, {
+   4.0057208233351784`*^9, 4.0057208236327057`*^9}, 4.0057209503798046`*^9, 
+   4.005721076119007*^9, {4.0057211335380917`*^9, 4.0057211346776485`*^9}, {
+   4.0057211827462807`*^9, 4.0057211837451744`*^9}, {4.005721288330532*^9, 
+   4.0057213138932*^9}, {4.005721439271681*^9, 4.0057214450544643`*^9}, {
+   4.005721569202837*^9, 4.005721617120762*^9}},
+ CellLabel->
+  "In[288]:=",ExpressionUUID->"f8b3a9a9-6136-ad44-aa5d-be9ba3880a98"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {
+     TagBox[GridBox[{
+        {"\<\"\[Beta]\"\>", 
+         SliderBox[Dynamic[$CellContext`stage3Beta], {0.05, 2, 0.01}], 
+         DynamicBox[ToBoxes[$CellContext`stage3Beta, StandardForm],
+          
+          ImageSizeCache->{
+           15.009669113159179`, {0.07998047042638134, 5.887451295275242}}]},
+        {"\<\"\[Epsilon]\"\>", 
+         SliderBox[Dynamic[$CellContext`stage3Eps], {0.05, 3, 0.01}], 
+         DynamicBox[ToBoxes[$CellContext`stage3Eps, StandardForm],
+          
+          ImageSizeCache->{
+           15.009669113159179`, {0.07998047042638068, 5.887451295275242}}]},
+        {"\<\"\[Delta]\"\>", 
+         SliderBox[Dynamic[$CellContext`stage3Delta], {0.01, 2, 0.01}], 
+         DynamicBox[ToBoxes[$CellContext`stage3Delta, StandardForm],
+          
+          ImageSizeCache->{
+           15.009669113159179`, {0.07998047042638068, 5.887451295275242}}]},
+        {"\<\"\[Eta]\"\>", 
+         SliderBox[Dynamic[$CellContext`stage3Eta], {0.02, 3, 0.01}], 
+         DynamicBox[ToBoxes[$CellContext`stage3Eta, StandardForm],
+          
+          ImageSizeCache->{
+           15.009669113159179`, {0.07998047042638068, 5.887451295275242}}]},
+        {"\<\"\[Mu]\"\>", 
+         SliderBox[Dynamic[$CellContext`stage3Mu], {0.01, 2, 0.01}], 
+         DynamicBox[ToBoxes[$CellContext`stage3Mu, StandardForm],
+          
+          ImageSizeCache->{
+           15.009669113159179`, {0.07998047042638068, 5.887451295275242}}]},
+        {"\<\"\[Nu]\"\>", 
+         SliderBox[Dynamic[$CellContext`stage3Nu], {0.001, 0.3, 0.001}], 
+         DynamicBox[ToBoxes[$CellContext`stage3Nu, StandardForm],
+          
+          ImageSizeCache->{
+           25.016115188598633`, {0.07998047042638134, 5.887451295275242}}]},
+        {
+         SubscriptBox["\<\"x\"\>", "0"], 
+         SliderBox[Dynamic[$CellContext`stage3X0], {0, 1.2, 0.01}], 
+         DynamicBox[ToBoxes[$CellContext`stage3X0, StandardForm],
+          
+          ImageSizeCache->{
+           15.009669113159179`, {0.07998047042638068, 5.887451295275242}}]},
+        {
+         SubscriptBox["\<\"y\"\>", "0"], 
+         SliderBox[Dynamic[$CellContext`stage3Y0], {0, 1.2, 0.01}], 
+         DynamicBox[ToBoxes[$CellContext`stage3Y0, StandardForm],
+          
+          ImageSizeCache->{
+           20.012892150878905`, {0.07998047042638068, 5.887451295275242}}]},
+        {
+         SubscriptBox["\<\"z\"\>", "0"], 
+         SliderBox[Dynamic[$CellContext`stage3Z0], {0, 1.5, 0.01}], 
+         DynamicBox[ToBoxes[$CellContext`stage3Z0, StandardForm],
+          
+          ImageSizeCache->{
+           20.012892150878905`, {0.07998047042638134, 5.887451295275242}}]},
+        {"\<\"Simulation time\"\>", 
+         SliderBox[Dynamic[$CellContext`stage3TauMax], {50, 1500, 50}], 
+         DynamicBox[ToBoxes[$CellContext`stage3TauMax, StandardForm],
+          
+          ImageSizeCache->{
+           15.009669113159179`, {0.07998047042638134, 5.887451295275242}}]}
+       },
+       AutoDelete->False,
+       GridBoxAlignment->{"Columns" -> {{Left}}},
+       GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+      "Grid"]},
+    {
+     DynamicBox[ToBoxes[
+       Replace[
+        $CellContext`stage3TrajectoryPlot[], $Failed -> 
+        Style["The trajectory integration ended early.", 16]], StandardForm],
+      ImageSizeCache->{525., {161.71810801379235`, 165.73046161351579`}},
+      SynchronousUpdating->False,
+      TrackedSymbols:>{$CellContext`stage3Beta, $CellContext`stage3Eps, \
+$CellContext`stage3Delta, $CellContext`stage3Eta, $CellContext`stage3Mu, \
+$CellContext`stage3Nu, $CellContext`stage3X0, $CellContext`stage3Y0, \
+$CellContext`stage3Z0, $CellContext`stage3TauMax, \
+$CellContext`stage3PlotRange}]}
+   },
+   DefaultBaseStyle->"Column",
+   GridBoxAlignment->{"Columns" -> {{Left}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+  "Column"]], "Output",
+ GeneratedCell->False,
+ CellAutoOverwrite->False,
+ CellChangeTimes->{
+  4.0057206686527843`*^9, 4.005720736925438*^9, 4.005720825706648*^9, 
+   4.0057209571322956`*^9, 4.005721077010599*^9, {4.005721195523941*^9, 
+   4.0057212037622986`*^9}, {4.005721291683922*^9, 4.0057213151447163`*^9}, 
+   4.0057214563201904`*^9, {4.0057214872476845`*^9, 4.0057214876778984`*^9}, {
+   4.0057215437652683`*^9, 4.0057215459607487`*^9}, {4.0057215943324223`*^9, 
+   4.00572161788575*^9}, 4.0057217112782574`*^9},
+ CellLabel->
+  "Out[303]=",ExpressionUUID->"d6133fe2-a292-4746-904c-6030602ffd16"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Next we can do a mathematical analysis to find the Jacobian and the fixed \
+points and their eigenvalues, in terms of the parameters.\
+\>", "Subsubsection",
+ CellChangeTimes->{{4.0057222626026726`*^9, 4.0057222632066345`*^9}, {
+  4.0057230808437576`*^9, 
+  4.005723126098366*^9}},ExpressionUUID->"5ececd1b-4d57-344a-8dfb-\
+3bea21dc64a8"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"stage3Jacobian", "[", 
+     RowBox[{"point_List", ",", " ", "parameters_List"}], "]"}], " ", ":=", 
+    " ", 
+    RowBox[{"Module", "[", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{"x", ",", " ", "y", ",", " ", "z"}], "}"}], ",", "\n", "  ", 
+      RowBox[{
+       RowBox[{"D", "[", 
+        RowBox[{
+         RowBox[{"stage3RHS", "[", 
+          RowBox[{"x", ",", " ", "y", ",", " ", "z", ",", " ", 
+           RowBox[{"Sequence", " ", "@@", " ", "parameters"}]}], "]"}], ",", 
+         " ", 
+         RowBox[{"{", 
+          RowBox[{"{", 
+           RowBox[{"x", ",", " ", "y", ",", " ", "z"}], "}"}], "}"}]}], "]"}],
+        " ", "/.", "\n", "    ", 
+       RowBox[{"Thread", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"x", ",", " ", "y", ",", " ", "z"}], "}"}], " ", "->", " ", 
+         "point"}], "]"}]}]}], "\n", "]"}]}], ";"}], "\n", "\n", 
+  RowBox[{"(*", " ", 
+   RowBox[{
+   "Ladybird", " ", "abundance", " ", "at", " ", "a", " ", "positive", " ", 
+    "coexistence", " ", 
+    RowBox[{"equilibrium", "."}]}], " ", "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"stage3CoexistenceZ", "[", 
+     RowBox[{
+     "x_", ",", " ", "y_", ",", " ", "beta_", ",", " ", "eps_", ",", " ", 
+      "delta_", ",", " ", "eta_"}], "]"}], " ", ":=", "\n", "  ", 
+    RowBox[{
+     RowBox[{"(", 
+      RowBox[{"eta", " ", "+", " ", "y"}], ")"}], " ", 
+     RowBox[{"(", 
+      RowBox[{
+       RowBox[{"eps", " ", 
+        RowBox[{"x", "/", 
+         RowBox[{"(", 
+          RowBox[{"beta", " ", "+", " ", "x"}], ")"}]}]}], " ", "-", " ", 
+       "delta"}], ")"}]}]}], ";"}], "\n", "\n", 
+  RowBox[{"(*", " ", 
+   RowBox[{"Fixed", "-", 
+    RowBox[{
+    "point", " ", "positions", " ", "for", " ", "the", " ", "symbolic", " ", 
+     "display", " ", "and", " ", "later", " ", "numerical", " ", 
+     RowBox[{"cells", "."}]}]}], " ", "*)"}]}], "\n", 
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"stage3FixedPoints", "[", 
+     RowBox[{
+     "beta_", ",", " ", "eps_", ",", " ", "delta_", ",", " ", "eta_", ",", 
+      " ", "mu_", ",", " ", "nu_"}], "]"}], " ", ":=", " ", 
+    RowBox[{"Module", "[", "\n", "  ", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+       "xAphid", ",", " ", "yStar", ",", " ", "discriminant", ",", " ", 
+        "coexistencePoint"}], "}"}], ",", "\n", "\n", "  ", 
+      RowBox[{
+       RowBox[{"xAphid", " ", "=", " ", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{"TrueQ", "[", 
+           RowBox[{"eps", " ", "==", " ", "delta"}], "]"}], ",", "\n", "    ", 
+          RowBox[{"Missing", "[", "\"\<Undefined\>\"", "]"}], ",", "\n", 
+          "    ", 
+          RowBox[{"delta", " ", 
+           RowBox[{"beta", "/", 
+            RowBox[{"(", 
+             RowBox[{"eps", " ", "-", " ", "delta"}], ")"}]}]}]}], "\n", "  ",
+          "]"}]}], ";", "\n", "\n", "  ", 
+       RowBox[{
+        RowBox[{"coexistencePoint", "[", "sign_", "]"}], " ", ":=", " ", 
+        RowBox[{"Module", "[", 
+         RowBox[{
+          RowBox[{"{", "xStar", "}"}], ",", "\n", "    ", 
+          RowBox[{
+           RowBox[{"xStar", " ", "=", " ", 
+            RowBox[{
+             RowBox[{"(", 
+              RowBox[{"1", " ", "-", " ", "beta", " ", "+", " ", 
+               RowBox[{"sign", " ", 
+                RowBox[{"Sqrt", "[", "discriminant", "]"}]}]}], ")"}], "/", 
+             "2"}]}], ";", "\n", "    ", 
+           RowBox[{"{", 
+            RowBox[{"xStar", ",", " ", "yStar", ",", " ", 
+             RowBox[{"stage3CoexistenceZ", "[", 
+              RowBox[{
+              "xStar", ",", " ", "yStar", ",", " ", "beta", ",", " ", "eps", ",",
+                " ", "delta", ",", " ", "eta"}], "]"}]}], "}"}]}]}], "\n", 
+         "  ", "]"}]}], ";", "\n", "\n", "  ", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"!", " ", 
+          RowBox[{"TrueQ", "[", 
+           RowBox[{"mu", " ", "==", " ", "nu"}], "]"}]}], ",", "\n", "    ", 
+         RowBox[{
+          RowBox[{"yStar", " ", "=", " ", 
+           RowBox[{"eta", " ", 
+            RowBox[{"nu", "/", 
+             RowBox[{"(", 
+              RowBox[{"mu", " ", "-", " ", "nu"}], ")"}]}]}]}], ";", "\n", 
+          "    ", 
+          RowBox[{"discriminant", " ", "=", " ", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"(", 
+              RowBox[{"1", " ", "+", " ", "beta"}], ")"}], "^", "2"}], " ", "-",
+             " ", 
+            RowBox[{"4", " ", "yStar"}]}]}], ";"}]}], "\n", "  ", "]"}], ";", 
+       "\n", "\n", "  ", 
+       RowBox[{"<|", "\n", "    ", 
+        RowBox[{
+         RowBox[{"\"\<E1\>\"", " ", "->", " ", 
+          RowBox[{"{", 
+           RowBox[{"0", ",", " ", "0", ",", " ", "0"}], "}"}]}], ",", "\n", 
+         "    ", 
+         RowBox[{"\"\<E2\>\"", " ", "->", " ", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"MissingQ", "[", "xAphid", "]"}], ",", " ", "xAphid", ",",
+             "\n", "      ", 
+            RowBox[{"{", 
+             RowBox[{"xAphid", ",", " ", 
+              RowBox[{
+               RowBox[{"(", 
+                RowBox[{"1", " ", "-", " ", "xAphid"}], ")"}], " ", 
+               RowBox[{"(", 
+                RowBox[{"beta", " ", "+", " ", "xAphid"}], ")"}]}], ",", " ", 
+              "0"}], "}"}]}], "]"}]}], ",", "\n", "    ", 
+         RowBox[{"\"\<E3\>\"", " ", "->", " ", 
+          RowBox[{"{", 
+           RowBox[{"1", ",", " ", "0", ",", " ", "0"}], "}"}]}], ",", "\n", 
+         "    ", 
+         RowBox[{"\"\<E+\>\"", " ", "->", " ", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"TrueQ", "[", 
+             RowBox[{"mu", " ", "==", " ", "nu"}], "]"}], ",", " ", 
+            RowBox[{"Missing", "[", "\"\<Undefined\>\"", "]"}], ",", " ", 
+            RowBox[{"coexistencePoint", "[", "1", "]"}]}], "]"}]}], ",", "\n",
+          "    ", 
+         RowBox[{"\"\<E-\>\"", " ", "->", " ", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"TrueQ", "[", 
+             RowBox[{"mu", " ", "==", " ", "nu"}], "]"}], ",", " ", 
+            RowBox[{"Missing", "[", "\"\<Undefined\>\"", "]"}], ",", " ", 
+            RowBox[{"coexistencePoint", "[", 
+             RowBox[{"-", "1"}], "]"}]}], "]"}]}]}], "\n", "  ", "|>"}]}]}], 
+     "\n", "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{"Block", "[", 
+  RowBox[{
+   RowBox[{"{", 
+    RowBox[{
+    "X", ",", " ", "Y", ",", " ", "Z", ",", " ", "\[Beta]", ",", " ", 
+     "\[Epsilon]", ",", " ", "\[Delta]", ",", " ", "\[Eta]", ",", " ", 
+     "\[Mu]", ",", " ", "\[Nu]"}], "}"}], ",", "\n", "  ", 
+   RowBox[{"Module", "[", "\n", "    ", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "parameters", ",", " ", "jacobian", ",", " ", "points", ",", " ", 
+       "xAphid", ",", " ", "yAphid", ",", " ", "traceXY", ",", " ", "detXY", ",",
+        "\n", "     ", "eigenvaluesE2", ",", " ", "reducedJacobian", ",", " ",
+        "signFactor", ",", " ", "prefactor"}], "}"}], ",", "\n", "\n", "    ", 
+     RowBox[{
+      RowBox[{"parameters", " ", "=", " ", 
+       RowBox[{"{", 
+        RowBox[{
+        "\[Beta]", ",", " ", "\[Epsilon]", ",", " ", "\[Delta]", ",", " ", 
+         "\[Eta]", ",", " ", "\[Mu]", ",", " ", "\[Nu]"}], "}"}]}], ";", "\n",
+       "    ", 
+      RowBox[{"jacobian", " ", "=", " ", 
+       RowBox[{"stage3Jacobian", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"X", ",", " ", "Y", ",", " ", "Z"}], "}"}], ",", " ", 
+         "parameters"}], "]"}]}], ";", "\n", "    ", 
+      RowBox[{"points", " ", "=", " ", 
+       RowBox[{"stage3FixedPoints", " ", "@@", " ", "parameters"}]}], ";", 
+      "\n", "\n", "    ", 
+      RowBox[{"(*", " ", 
+       RowBox[{
+        RowBox[{"At", " ", "E2"}], ",", " ", 
+        RowBox[{
+        "two", " ", "eigenvalues", " ", "come", " ", "from", " ", "the", " ", 
+         "plant"}], "\[Dash]", 
+        RowBox[{"aphid", " ", 
+         RowBox[{"block", ".", "\n", "       ", "The"}], " ", "third", " ", 
+         "describes", " ", "ladybird", " ", "growth", " ", "from", " ", "low",
+          " ", 
+         RowBox[{"abundance", "."}]}]}], " ", "*)"}], "\n", "    ", 
+      RowBox[{"xAphid", " ", "=", " ", 
+       RowBox[{"Subscript", "[", 
+        RowBox[{"X", ",", " ", "2"}], "]"}]}], ";", "\n", "    ", 
+      RowBox[{"yAphid", " ", "=", " ", 
+       RowBox[{"Subscript", "[", 
+        RowBox[{"Y", ",", " ", "2"}], "]"}]}], ";", "\n", "\n", "    ", 
+      RowBox[{"traceXY", " ", "=", " ", 
+       RowBox[{"xAphid", " ", 
+        RowBox[{
+         RowBox[{"(", 
+          RowBox[{"1", " ", "-", " ", "\[Beta]", " ", "-", " ", 
+           RowBox[{"2", " ", "xAphid"}]}], ")"}], "/", 
+         RowBox[{"(", 
+          RowBox[{"\[Beta]", " ", "+", " ", "xAphid"}], ")"}]}]}]}], ";", 
+      "\n", "    ", 
+      RowBox[{"detXY", " ", "=", " ", 
+       RowBox[{"\[Epsilon]", " ", "\[Beta]", " ", "xAphid", " ", 
+        RowBox[{"yAphid", "/", 
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"\[Beta]", " ", "+", " ", "xAphid"}], ")"}], "^", 
+          "3"}]}]}]}], ";", "\n", "\n", "    ", 
+      RowBox[{"eigenvaluesE2", " ", "=", " ", 
+       RowBox[{"{", "\n", "      ", 
+        RowBox[{
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"traceXY", " ", "+", " ", 
+            RowBox[{"Sqrt", "[", 
+             RowBox[{
+              RowBox[{"traceXY", "^", "2"}], " ", "-", " ", 
+              RowBox[{"4", " ", "detXY"}]}], "]"}]}], ")"}], "/", "2"}], ",", 
+         "\n", "      ", 
+         RowBox[{
+          RowBox[{"(", 
+           RowBox[{"traceXY", " ", "-", " ", 
+            RowBox[{"Sqrt", "[", 
+             RowBox[{
+              RowBox[{"traceXY", "^", "2"}], " ", "-", " ", 
+              RowBox[{"4", " ", "detXY"}]}], "]"}]}], ")"}], "/", "2"}], ",", 
+         "\n", "      ", 
+         RowBox[{
+          RowBox[{"\[Mu]", " ", 
+           RowBox[{"yAphid", "/", 
+            RowBox[{"(", 
+             RowBox[{"\[Eta]", " ", "+", " ", "yAphid"}], ")"}]}]}], " ", "-",
+           " ", "\[Nu]"}]}], "\n", "    ", "}"}]}], ";", "\n", "\n", "    ", 
+      RowBox[{"(*", " ", 
+       RowBox[{
+       "Apply", " ", "the", " ", "plant", " ", "and", " ", "ladybird", " ", 
+        "equilibrium", " ", "conditions", " ", "for", " ", "the", " ", 
+        RowBox[{"determinant", "."}]}], " ", "*)"}], "\n", "    ", 
+      RowBox[{"reducedJacobian", " ", "=", " ", "jacobian"}], ";", "\n", 
+      "    ", 
+      RowBox[{
+       RowBox[{"reducedJacobian", "[", 
+        RowBox[{"[", 
+         RowBox[{"1", ",", " ", "1"}], "]"}], "]"}], " ", "=", " ", 
+       RowBox[{"Factor", "[", "\n", "      ", 
+        RowBox[{
+         RowBox[{"jacobian", "[", 
+          RowBox[{"[", 
+           RowBox[{"1", ",", " ", "1"}], "]"}], "]"}], " ", "/.", " ", 
+         RowBox[{"Y", " ", "->", " ", 
+          RowBox[{
+           RowBox[{"(", 
+            RowBox[{"1", " ", "-", " ", "X"}], ")"}], " ", 
+           RowBox[{"(", 
+            RowBox[{"\[Beta]", " ", "+", " ", "X"}], ")"}]}]}]}], "\n", 
+        "    ", "]"}]}], ";", "\n", "    ", 
+      RowBox[{
+       RowBox[{"reducedJacobian", "[", 
+        RowBox[{"[", 
+         RowBox[{"3", ",", " ", "3"}], "]"}], "]"}], " ", "=", " ", 
+       RowBox[{"Simplify", "[", "\n", "      ", 
+        RowBox[{
+         RowBox[{"jacobian", "[", 
+          RowBox[{"[", 
+           RowBox[{"3", ",", " ", "3"}], "]"}], "]"}], " ", "/.", " ", 
+         RowBox[{"\[Nu]", " ", "->", " ", 
+          RowBox[{"\[Mu]", " ", 
+           RowBox[{"Y", "/", 
+            RowBox[{"(", 
+             RowBox[{"\[Eta]", " ", "+", " ", "Y"}], ")"}]}]}]}]}], "\n", 
+        "    ", "]"}]}], ";", "\n", "\n", "    ", 
+      RowBox[{"signFactor", " ", "=", " ", 
+       RowBox[{"1", " ", "-", " ", "\[Beta]", " ", "-", " ", 
+        RowBox[{"2", " ", "X"}]}]}], ";", "\n", "    ", 
+      RowBox[{"prefactor", " ", "=", " ", 
+       RowBox[{"Cancel", "[", 
+        RowBox[{
+         RowBox[{"Det", "[", "reducedJacobian", "]"}], "/", "signFactor"}], 
+        "]"}]}], ";", "\n", "\n", "    ", 
+      RowBox[{"Column", "[", 
+       RowBox[{
+        RowBox[{"{", "\n", "      ", 
+         RowBox[{
+          RowBox[{"Style", "[", 
+           
+           RowBox[{"\"\<General Jacobian\>\"", ",", " ", "16", ",", " ", 
+            "Bold"}], "]"}], ",", "\n", "      ", 
+          RowBox[{"TraditionalForm", "[", 
+           RowBox[{"MatrixForm", "[", "jacobian", "]"}], "]"}], ",", "\n", 
+          "\n", "      ", 
+          RowBox[{"Style", "[", 
+           
+           RowBox[{"\"\<Fixed-point positions\>\"", ",", " ", "16", ",", " ", 
+            "Bold"}], "]"}], ",", "\n", "      ", 
+          RowBox[{"Grid", "[", "\n", "        ", 
+           RowBox[{
+            RowBox[{"Prepend", "[", "\n", "          ", 
+             RowBox[{
+              RowBox[{"KeyValueMap", "[", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{"{", 
+                  RowBox[{"#1", ",", " ", 
+                   RowBox[{"TraditionalForm", "[", "#2", "]"}]}], "}"}], " ", 
+                 "&"}], ",", " ", "points"}], "]"}], ",", "\n", "          ", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"Style", "[", 
+                 RowBox[{"\"\<Fixed point\>\"", ",", " ", "Bold"}], "]"}], ",",
+                 " ", 
+                RowBox[{"Style", "[", 
+                 RowBox[{"\"\<Position (X, Y, Z)\>\"", ",", " ", "Bold"}], 
+                 "]"}]}], "}"}]}], "\n", "        ", "]"}], ",", "\n", 
+            "        ", 
+            RowBox[{"Frame", " ", "->", " ", "All"}], ",", " ", 
+            RowBox[{"Alignment", " ", "->", " ", "Left"}]}], "\n", "      ", 
+           "]"}], ",", "\n", "\n", "      ", 
+          RowBox[{"Style", "[", 
+           
+           RowBox[{"\"\<Eigenvalues of the original three fixed points\>\"", ",",
+             " ", "16", ",", " ", "Bold"}], "]"}], ",", "\n", "      ", 
+          RowBox[{"Grid", "[", 
+           RowBox[{
+            RowBox[{"{", "\n", "        ", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"Style", "[", 
+                 RowBox[{"\"\<Fixed point\>\"", ",", " ", "Bold"}], "]"}], ",",
+                 " ", 
+                RowBox[{"Style", "[", 
+                 RowBox[{"\"\<Eigenvalues\>\"", ",", " ", "Bold"}], "]"}]}], 
+               "}"}], ",", "\n", "        ", 
+              RowBox[{"{", 
+               RowBox[{"\"\<E1\>\"", ",", " ", 
+                RowBox[{"TraditionalForm", "[", 
+                 RowBox[{"{", 
+                  RowBox[{"1", ",", " ", 
+                   RowBox[{"-", "\[Delta]"}], ",", " ", 
+                   RowBox[{"-", "\[Nu]"}]}], "}"}], "]"}]}], "}"}], ",", "\n",
+               "        ", 
+              RowBox[{"{", 
+               RowBox[{"\"\<E2\>\"", ",", " ", 
+                RowBox[{"TraditionalForm", "[", "eigenvaluesE2", "]"}]}], 
+               "}"}], ",", "\n", "        ", 
+              RowBox[{"{", 
+               RowBox[{"\"\<E3\>\"", ",", " ", 
+                RowBox[{"TraditionalForm", "[", 
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"-", "1"}], ",", " ", 
+                   RowBox[{
+                    RowBox[{"\[Epsilon]", "/", 
+                    RowBox[{"(", 
+                    RowBox[{"1", " ", "+", " ", "\[Beta]"}], ")"}]}], " ", "-",
+                     " ", "\[Delta]"}], ",", " ", 
+                   RowBox[{"-", "\[Nu]"}]}], "}"}], "]"}]}], "}"}]}], "\n", 
+             "      ", "}"}], ",", " ", 
+            RowBox[{"Frame", " ", "->", " ", "All"}], ",", " ", 
+            RowBox[{"Alignment", " ", "->", " ", "Left"}]}], "]"}], ",", "\n",
+           "\n", "      ", 
+          RowBox[{"Row", "[", 
+           RowBox[{"{", "\n", "        ", 
+            RowBox[{
+             RowBox[{"TraditionalForm", "[", "xAphid", "]"}], ",", 
+             " ", "\"\< and \>\"", ",", " ", 
+             RowBox[{"TraditionalForm", "[", "yAphid", "]"}], ",", "\n", 
+             
+             "        ", "\"\< are the plant and aphid coordinates of \
+E2.\>\""}], "\n", "      ", "}"}], "]"}], ",", "\n", "\n", "      ", 
+          RowBox[{"Style", "[", 
+           
+           RowBox[{"\"\<Jacobian determinant at positive coexistence\>\"", ",",
+             " ", "16", ",", " ", "Bold"}], "]"}], ",", "\n", "      ", 
+          RowBox[{"Row", "[", 
+           RowBox[{"{", "\n", "        ", 
+            RowBox[{"\"\<det J = \>\"", ",", " ", 
+             RowBox[{"TraditionalForm", "[", "prefactor", "]"}], ",", "\n", 
+             "        ", "\"\< (\>\"", ",", " ", 
+             RowBox[{"TraditionalForm", "[", "signFactor", "]"}], ",", 
+             " ", "\"\<)\>\""}], "\n", "      ", "}"}], "]"}]}], "\n", "    ",
+          "}"}], ",", " ", 
+        RowBox[{"Spacings", " ", "->", " ", "1.2"}]}], "]"}]}]}], "\n", "  ", 
+    "]"}]}], "\n", "]"}]}], "Code",
+ CellChangeTimes->{{4.005722268572525*^9, 4.005722275838791*^9}, {
+   4.0057226386463413`*^9, 4.0057226402792625`*^9}, {4.0057227521761074`*^9, 
+   4.005722757876341*^9}, 4.005722882862406*^9, {4.005723007172001*^9, 
+   4.0057230300159397`*^9}},
+ CellLabel->
+  "In[321]:=",ExpressionUUID->"ae6c6d83-4919-6b4f-9ba3-c693e0e04e18"],
+
+Cell[BoxData[
+ TagBox[GridBox[{
+    {
+     StyleBox["\<\"General Jacobian\"\>",
+      StripOnInput->False,
+      FontSize->16,
+      FontWeight->Bold]},
+    {
+     TagBox[
+      FormBox[
+       TagBox[
+        RowBox[{"(", "\[NoBreak]", GridBox[{
+           {
+            RowBox[{
+             FractionBox[
+              RowBox[{"X", " ", "Y"}], 
+              SuperscriptBox[
+               RowBox[{"(", 
+                RowBox[{"\[Beta]", "+", "X"}], ")"}], "2"]], "-", 
+             FractionBox["Y", 
+              RowBox[{"\[Beta]", "+", "X"}]], "-", 
+             RowBox[{"2", " ", "X"}], "+", "1"}], 
+            RowBox[{"-", 
+             FractionBox["X", 
+              RowBox[{"\[Beta]", "+", "X"}]]}], "0"},
+           {
+            RowBox[{
+             FractionBox[
+              RowBox[{"Y", " ", "\[Epsilon]"}], 
+              RowBox[{"\[Beta]", "+", "X"}]], "-", 
+             FractionBox[
+              RowBox[{"X", " ", "Y", " ", "\[Epsilon]"}], 
+              SuperscriptBox[
+               RowBox[{"(", 
+                RowBox[{"\[Beta]", "+", "X"}], ")"}], "2"]]}], 
+            RowBox[{
+             RowBox[{"-", "\[Delta]"}], "+", 
+             FractionBox[
+              RowBox[{"X", " ", "\[Epsilon]"}], 
+              RowBox[{"\[Beta]", "+", "X"}]], "-", 
+             FractionBox["Z", 
+              RowBox[{"\[Eta]", "+", "Y"}]], "+", 
+             FractionBox[
+              RowBox[{"Y", " ", "Z"}], 
+              SuperscriptBox[
+               RowBox[{"(", 
+                RowBox[{"\[Eta]", "+", "Y"}], ")"}], "2"]]}], 
+            RowBox[{"-", 
+             FractionBox["Y", 
+              RowBox[{"\[Eta]", "+", "Y"}]]}]},
+           {"0", 
+            RowBox[{
+             FractionBox[
+              RowBox[{"\[Mu]", " ", "Z"}], 
+              RowBox[{"\[Eta]", "+", "Y"}]], "-", 
+             FractionBox[
+              RowBox[{"\[Mu]", " ", "Y", " ", "Z"}], 
+              SuperscriptBox[
+               RowBox[{"(", 
+                RowBox[{"\[Eta]", "+", "Y"}], ")"}], "2"]]}], 
+            RowBox[{
+             FractionBox[
+              RowBox[{"\[Mu]", " ", "Y"}], 
+              RowBox[{"\[Eta]", "+", "Y"}]], "-", "\[Nu]"}]}
+          },
+          GridBoxAlignment->{"Columns" -> {{Center}}, "Rows" -> {{Baseline}}},
+          GridBoxSpacings->{"Columns" -> {
+              Offset[0.27999999999999997`], {
+               Offset[0.7]}, 
+              Offset[0.27999999999999997`]}, "Rows" -> {
+              Offset[0.2], {
+               Offset[0.4]}, 
+              Offset[0.2]}}], "\[NoBreak]", ")"}],
+        Function[BoxForm`e$, 
+         MatrixForm[BoxForm`e$]]],
+       TraditionalForm],
+      TraditionalForm,
+      Editable->True]},
+    {
+     StyleBox["\<\"Fixed-point positions\"\>",
+      StripOnInput->False,
+      FontSize->16,
+      FontWeight->Bold]},
+    {
+     TagBox[GridBox[{
+        {
+         StyleBox["\<\"Fixed point\"\>",
+          StripOnInput->False,
+          FontWeight->Bold], 
+         StyleBox["\<\"Position (X, Y, Z)\"\>",
+          StripOnInput->False,
+          FontWeight->Bold]},
+        {"\<\"E1\"\>", 
+         TagBox[
+          FormBox[
+           RowBox[{"{", 
+            RowBox[{"0", ",", "0", ",", "0"}], "}"}],
+           TraditionalForm],
+          TraditionalForm,
+          Editable->True]},
+        {"\<\"E2\"\>", 
+         TagBox[
+          FormBox[
+           RowBox[{"{", 
+            RowBox[{
+             FractionBox[
+              RowBox[{"\[Beta]", " ", "\[Delta]"}], 
+              RowBox[{"\[Epsilon]", "-", "\[Delta]"}]], ",", 
+             RowBox[{
+              RowBox[{"(", 
+               RowBox[{"1", "-", 
+                FractionBox[
+                 RowBox[{"\[Beta]", " ", "\[Delta]"}], 
+                 RowBox[{"\[Epsilon]", "-", "\[Delta]"}]]}], ")"}], " ", 
+              RowBox[{"(", 
+               RowBox[{
+                FractionBox[
+                 RowBox[{"\[Beta]", " ", "\[Delta]"}], 
+                 RowBox[{"\[Epsilon]", "-", "\[Delta]"}]], "+", "\[Beta]"}], 
+               ")"}]}], ",", "0"}], "}"}],
+           TraditionalForm],
+          TraditionalForm,
+          Editable->True]},
+        {"\<\"E3\"\>", 
+         TagBox[
+          FormBox[
+           RowBox[{"{", 
+            RowBox[{"1", ",", "0", ",", "0"}], "}"}],
+           TraditionalForm],
+          TraditionalForm,
+          Editable->True]},
+        {"\<\"E+\"\>", 
+         TagBox[
+          FormBox[
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{
+              FractionBox["1", "2"], " ", 
+              RowBox[{"(", 
+               RowBox[{
+                SqrtBox[
+                 RowBox[{
+                  SuperscriptBox[
+                   RowBox[{"(", 
+                    RowBox[{"\[Beta]", "+", "1"}], ")"}], "2"], "-", 
+                  FractionBox[
+                   RowBox[{"4", " ", "\[Eta]", " ", "\[Nu]"}], 
+                   RowBox[{"\[Mu]", "-", "\[Nu]"}]]}]], "-", "\[Beta]", "+", 
+                "1"}], ")"}]}], ",", 
+             FractionBox[
+              RowBox[{"\[Eta]", " ", "\[Nu]"}], 
+              RowBox[{"\[Mu]", "-", "\[Nu]"}]], ",", 
+             RowBox[{
+              RowBox[{"(", 
+               RowBox[{
+                FractionBox[
+                 RowBox[{"\[Eta]", " ", "\[Nu]"}], 
+                 RowBox[{"\[Mu]", "-", "\[Nu]"}]], "+", "\[Eta]"}], ")"}], " ", 
+              RowBox[{"(", 
+               RowBox[{
+                FractionBox[
+                 RowBox[{"\[Epsilon]", " ", 
+                  RowBox[{"(", 
+                   RowBox[{
+                    SqrtBox[
+                    RowBox[{
+                    SuperscriptBox[
+                    RowBox[{"(", 
+                    RowBox[{"\[Beta]", "+", "1"}], ")"}], "2"], "-", 
+                    FractionBox[
+                    RowBox[{"4", " ", "\[Eta]", " ", "\[Nu]"}], 
+                    RowBox[{"\[Mu]", "-", "\[Nu]"}]]}]], "-", "\[Beta]", "+", 
+                    "1"}], ")"}]}], 
+                 RowBox[{"2", " ", 
+                  RowBox[{"(", 
+                   RowBox[{
+                    RowBox[{
+                    FractionBox["1", "2"], " ", 
+                    RowBox[{"(", 
+                    RowBox[{
+                    SqrtBox[
+                    RowBox[{
+                    SuperscriptBox[
+                    RowBox[{"(", 
+                    RowBox[{"\[Beta]", "+", "1"}], ")"}], "2"], "-", 
+                    FractionBox[
+                    RowBox[{"4", " ", "\[Eta]", " ", "\[Nu]"}], 
+                    RowBox[{"\[Mu]", "-", "\[Nu]"}]]}]], "-", "\[Beta]", "+", 
+                    "1"}], ")"}]}], "+", "\[Beta]"}], ")"}]}]], "-", 
+                "\[Delta]"}], ")"}]}]}], "}"}],
+           TraditionalForm],
+          TraditionalForm,
+          Editable->True]},
+        {"\<\"E-\"\>", 
+         TagBox[
+          FormBox[
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{
+              FractionBox["1", "2"], " ", 
+              RowBox[{"(", 
+               RowBox[{
+                RowBox[{"-", 
+                 SqrtBox[
+                  RowBox[{
+                   SuperscriptBox[
+                    RowBox[{"(", 
+                    RowBox[{"\[Beta]", "+", "1"}], ")"}], "2"], "-", 
+                   FractionBox[
+                    RowBox[{"4", " ", "\[Eta]", " ", "\[Nu]"}], 
+                    RowBox[{"\[Mu]", "-", "\[Nu]"}]]}]]}], "-", "\[Beta]", "+",
+                 "1"}], ")"}]}], ",", 
+             FractionBox[
+              RowBox[{"\[Eta]", " ", "\[Nu]"}], 
+              RowBox[{"\[Mu]", "-", "\[Nu]"}]], ",", 
+             RowBox[{
+              RowBox[{"(", 
+               RowBox[{
+                FractionBox[
+                 RowBox[{"\[Eta]", " ", "\[Nu]"}], 
+                 RowBox[{"\[Mu]", "-", "\[Nu]"}]], "+", "\[Eta]"}], ")"}], " ", 
+              RowBox[{"(", 
+               RowBox[{
+                FractionBox[
+                 RowBox[{"\[Epsilon]", " ", 
+                  RowBox[{"(", 
+                   RowBox[{
+                    RowBox[{"-", 
+                    SqrtBox[
+                    RowBox[{
+                    SuperscriptBox[
+                    RowBox[{"(", 
+                    RowBox[{"\[Beta]", "+", "1"}], ")"}], "2"], "-", 
+                    FractionBox[
+                    RowBox[{"4", " ", "\[Eta]", " ", "\[Nu]"}], 
+                    RowBox[{"\[Mu]", "-", "\[Nu]"}]]}]]}], "-", "\[Beta]", "+",
+                     "1"}], ")"}]}], 
+                 RowBox[{"2", " ", 
+                  RowBox[{"(", 
+                   RowBox[{
+                    RowBox[{
+                    FractionBox["1", "2"], " ", 
+                    RowBox[{"(", 
+                    RowBox[{
+                    RowBox[{"-", 
+                    SqrtBox[
+                    RowBox[{
+                    SuperscriptBox[
+                    RowBox[{"(", 
+                    RowBox[{"\[Beta]", "+", "1"}], ")"}], "2"], "-", 
+                    FractionBox[
+                    RowBox[{"4", " ", "\[Eta]", " ", "\[Nu]"}], 
+                    RowBox[{"\[Mu]", "-", "\[Nu]"}]]}]]}], "-", "\[Beta]", "+",
+                     "1"}], ")"}]}], "+", "\[Beta]"}], ")"}]}]], "-", 
+                "\[Delta]"}], ")"}]}]}], "}"}],
+           TraditionalForm],
+          TraditionalForm,
+          Editable->True]}
+       },
+       AutoDelete->False,
+       GridBoxAlignment->{"Columns" -> {{Left}}},
+       GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+       GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+      "Grid"]},
+    {
+     StyleBox["\<\"Eigenvalues of the original three fixed points\"\>",
+      StripOnInput->False,
+      FontSize->16,
+      FontWeight->Bold]},
+    {
+     TagBox[GridBox[{
+        {
+         StyleBox["\<\"Fixed point\"\>",
+          StripOnInput->False,
+          FontWeight->Bold], 
+         StyleBox["\<\"Eigenvalues\"\>",
+          StripOnInput->False,
+          FontWeight->Bold]},
+        {"\<\"E1\"\>", 
+         TagBox[
+          FormBox[
+           RowBox[{"{", 
+            RowBox[{"1", ",", 
+             RowBox[{"-", "\[Delta]"}], ",", 
+             RowBox[{"-", "\[Nu]"}]}], "}"}],
+           TraditionalForm],
+          TraditionalForm,
+          Editable->True]},
+        {"\<\"E2\"\>", 
+         TagBox[
+          FormBox[
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{
+              FractionBox["1", "2"], " ", 
+              RowBox[{"(", 
+               RowBox[{
+                FractionBox[
+                 RowBox[{
+                  SubscriptBox["X", "2"], " ", 
+                  RowBox[{"(", 
+                   RowBox[{
+                    RowBox[{"-", "\[Beta]"}], "-", 
+                    RowBox[{"2", " ", 
+                    SubscriptBox["X", "2"]}], "+", "1"}], ")"}]}], 
+                 RowBox[{"\[Beta]", "+", 
+                  SubscriptBox["X", "2"]}]], "+", 
+                SqrtBox[
+                 RowBox[{
+                  FractionBox[
+                   RowBox[{
+                    SubsuperscriptBox["X", "2", "2"], " ", 
+                    SuperscriptBox[
+                    RowBox[{"(", 
+                    RowBox[{
+                    RowBox[{"-", "\[Beta]"}], "-", 
+                    RowBox[{"2", " ", 
+                    SubscriptBox["X", "2"]}], "+", "1"}], ")"}], "2"]}], 
+                   SuperscriptBox[
+                    RowBox[{"(", 
+                    RowBox[{"\[Beta]", "+", 
+                    SubscriptBox["X", "2"]}], ")"}], "2"]], "-", 
+                  FractionBox[
+                   RowBox[{"4", " ", "\[Beta]", " ", 
+                    SubscriptBox["X", "2"], " ", 
+                    SubscriptBox["Y", "2"], " ", "\[Epsilon]"}], 
+                   SuperscriptBox[
+                    RowBox[{"(", 
+                    RowBox[{"\[Beta]", "+", 
+                    SubscriptBox["X", "2"]}], ")"}], "3"]]}]]}], ")"}]}], ",", 
+             RowBox[{
+              FractionBox["1", "2"], " ", 
+              RowBox[{"(", 
+               RowBox[{
+                FractionBox[
+                 RowBox[{
+                  SubscriptBox["X", "2"], " ", 
+                  RowBox[{"(", 
+                   RowBox[{
+                    RowBox[{"-", "\[Beta]"}], "-", 
+                    RowBox[{"2", " ", 
+                    SubscriptBox["X", "2"]}], "+", "1"}], ")"}]}], 
+                 RowBox[{"\[Beta]", "+", 
+                  SubscriptBox["X", "2"]}]], "-", 
+                SqrtBox[
+                 RowBox[{
+                  FractionBox[
+                   RowBox[{
+                    SubsuperscriptBox["X", "2", "2"], " ", 
+                    SuperscriptBox[
+                    RowBox[{"(", 
+                    RowBox[{
+                    RowBox[{"-", "\[Beta]"}], "-", 
+                    RowBox[{"2", " ", 
+                    SubscriptBox["X", "2"]}], "+", "1"}], ")"}], "2"]}], 
+                   SuperscriptBox[
+                    RowBox[{"(", 
+                    RowBox[{"\[Beta]", "+", 
+                    SubscriptBox["X", "2"]}], ")"}], "2"]], "-", 
+                  FractionBox[
+                   RowBox[{"4", " ", "\[Beta]", " ", 
+                    SubscriptBox["X", "2"], " ", 
+                    SubscriptBox["Y", "2"], " ", "\[Epsilon]"}], 
+                   SuperscriptBox[
+                    RowBox[{"(", 
+                    RowBox[{"\[Beta]", "+", 
+                    SubscriptBox["X", "2"]}], ")"}], "3"]]}]]}], ")"}]}], ",", 
+             RowBox[{
+              FractionBox[
+               RowBox[{"\[Mu]", " ", 
+                SubscriptBox["Y", "2"]}], 
+               RowBox[{"\[Eta]", "+", 
+                SubscriptBox["Y", "2"]}]], "-", "\[Nu]"}]}], "}"}],
+           TraditionalForm],
+          TraditionalForm,
+          Editable->True]},
+        {"\<\"E3\"\>", 
+         TagBox[
+          FormBox[
+           RowBox[{"{", 
+            RowBox[{
+             RowBox[{"-", "1"}], ",", 
+             RowBox[{
+              FractionBox["\[Epsilon]", 
+               RowBox[{"\[Beta]", "+", "1"}]], "-", "\[Delta]"}], ",", 
+             RowBox[{"-", "\[Nu]"}]}], "}"}],
+           TraditionalForm],
+          TraditionalForm,
+          Editable->True]}
+       },
+       AutoDelete->False,
+       GridBoxAlignment->{"Columns" -> {{Left}}},
+       GridBoxFrame->{"Columns" -> {{True}}, "Rows" -> {{True}}},
+       GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}}],
+      "Grid"]},
+    {
+     TemplateBox[{
+       TagBox[
+        FormBox[
+         SubscriptBox["X", "2"], TraditionalForm], TraditionalForm, Editable -> 
+        True], "\" and \"", 
+       TagBox[
+        FormBox[
+         SubscriptBox["Y", "2"], TraditionalForm], TraditionalForm, Editable -> 
+        True], "\" are the plant and aphid coordinates of E2.\""},
+      "RowDefault"]},
+    {
+     StyleBox["\<\"Jacobian determinant at positive coexistence\"\>",
+      StripOnInput->False,
+      FontSize->16,
+      FontWeight->Bold]},
+    {
+     TemplateBox[{"\"det J = \"", 
+       TagBox[
+        FormBox[
+         FractionBox[
+          RowBox[{"\[Eta]", " ", "\[Mu]", " ", "X", " ", "Y", " ", "Z"}], 
+          RowBox[{
+            RowBox[{"(", 
+              RowBox[{"\[Beta]", "+", "X"}], ")"}], " ", 
+            SuperscriptBox[
+             RowBox[{"(", 
+               RowBox[{"\[Eta]", "+", "Y"}], ")"}], "3"]}]], TraditionalForm],
+         TraditionalForm, Editable -> True], "\" (\"", 
+       TagBox[
+        FormBox[
+         RowBox[{
+           RowBox[{"-", "\[Beta]"}], "-", 
+           RowBox[{
+             RowBox[{"2"}], " ", "X"}], "+", "1"}], TraditionalForm], 
+        TraditionalForm, Editable -> True], "\")\""},
+      "RowDefault"]}
+   },
+   DefaultBaseStyle->"Column",
+   GridBoxAlignment->{"Columns" -> {{Left}}},
+   GridBoxItemSize->{"Columns" -> {{Automatic}}, "Rows" -> {{Automatic}}},
+   GridBoxSpacings->{"Columns" -> {{Automatic}}, "Rows" -> {{1.2}}}],
+  "Column"]], "Output",
+ CellChangeTimes->{
+  4.0057222790580425`*^9, 4.00572264137335*^9, 4.005722759231098*^9, 
+   4.005722884102104*^9, {4.0057230082138596`*^9, 4.005723031830406*^9}},
+ CellLabel->
+  "Out[324]=",ExpressionUUID->"f60ee574-dbd7-8e43-8d35-d3a64727aa70"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+As you can see the original 3 fixed points have a position of 0 in z meaning \
+they still lie on the plant-aphid plane and at the same positions as before. \
+Also their first two eigenvalues all depend only on the original stage 1 \
+parameters and are the same as before.
+We can also see that the new three species equilibrium has two branches which \
+share the same y value and whose x and z values are roots from 2  quadratics.
+We have also derived the determinant of the Jacobian of the positive branch \
+which, through the derivation in the report, must always be nonnegative.
+In the next cell we evaluate the positions, eigenvalues and eigenvectors of \
+the fixed points and determine their character.\
+\>", "Subsubsection",
+ CellChangeTimes->{{4.0057231352585487`*^9, 4.0057233888627853`*^9}, {
+  4.005723499712656*^9, 
+  4.0057235094687595`*^9}},ExpressionUUID->"b5b5b032-d349-1b4a-9dd8-\
+1cac0fa9a871"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{
+  RowBox[{"(*", " ", 
+   RowBox[{
+   "Evaluate", " ", "the", " ", "Jacobian", " ", "and", " ", "eigensystem", " ",
+     "at", " ", "one", " ", "fixed", " ", 
+    RowBox[{"point", "."}]}], " ", "*)"}], "\n", 
+  RowBox[{
+   RowBox[{
+    RowBox[{
+     RowBox[{"stage3FixedPointData", "[", 
+      RowBox[{"point_", ",", " ", "parameters_List"}], "]"}], " ", ":=", " ", 
+     RowBox[{"Module", "[", "\n", "  ", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+        "position", ",", " ", "jacobian", ",", " ", "eigenvalues", ",", " ", 
+         "eigenvectors", ",", " ", "realParts", ",", "\n", "   ", 
+         "hasComplexPair", ",", " ", "character", ",", " ", 
+         RowBox[{"tolerance", " ", "=", " ", 
+          RowBox[{"10", "^", 
+           RowBox[{"-", "8"}]}]}]}], "}"}], ",", "\n", "\n", "  ", 
+       RowBox[{
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{"MissingQ", "[", "point", "]"}], ",", " ", 
+          RowBox[{"Return", "[", "point", "]"}]}], "]"}], ";", "\n", "\n", 
+        "  ", 
+        RowBox[{"position", " ", "=", " ", 
+         RowBox[{"Chop", "[", 
+          RowBox[{
+           RowBox[{"N", "[", "point", "]"}], ",", " ", "tolerance"}], "]"}]}],
+         ";", "\n", "  ", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{"!", " ", 
+           RowBox[{"VectorQ", "[", 
+            RowBox[{"position", ",", " ", 
+             RowBox[{
+              RowBox[{"(", 
+               RowBox[{
+                RowBox[{"NumberQ", "[", "#", "]"}], " ", "&&", " ", 
+                RowBox[{
+                 RowBox[{"Im", "[", "#", "]"}], " ", "==", " ", "0"}]}], 
+               ")"}], " ", "&"}]}], "]"}]}], ",", "\n", "    ", 
+          RowBox[{"Return", "[", 
+           RowBox[{"Missing", "[", "\"\<NoRealPosition\>\"", "]"}], "]"}]}], 
+         "\n", "  ", "]"}], ";", "\n", "\n", "  ", 
+        RowBox[{"jacobian", " ", "=", " ", 
+         RowBox[{"N", "[", 
+          RowBox[{"stage3Jacobian", "[", 
+           RowBox[{"position", ",", " ", "parameters"}], "]"}], "]"}]}], ";", 
+        "\n", "  ", 
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{"!", " ", 
+           RowBox[{"MatrixQ", "[", 
+            RowBox[{"jacobian", ",", " ", "NumberQ"}], "]"}]}], ",", "\n", 
+          "    ", 
+          RowBox[{"Return", "[", 
+           RowBox[{"Missing", "[", "\"\<UndefinedJacobian\>\"", "]"}], 
+           "]"}]}], "\n", "  ", "]"}], ";", "\n", "\n", "  ", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"eigenvalues", ",", " ", "eigenvectors"}], "}"}], " ", "=", 
+         " ", 
+         RowBox[{"Eigensystem", "[", "jacobian", "]"}]}], ";", "\n", "  ", 
+        RowBox[{"realParts", " ", "=", " ", 
+         RowBox[{"Re", "[", "eigenvalues", "]"}]}], ";", "\n", "  ", 
+        RowBox[{"hasComplexPair", " ", "=", " ", 
+         RowBox[{"AnyTrue", "[", 
+          RowBox[{"eigenvalues", ",", " ", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"Abs", "[", 
+              RowBox[{"Im", "[", "#", "]"}], "]"}], " ", ">", " ", 
+             "tolerance"}], " ", "&"}]}], "]"}]}], ";", "\n", "\n", "  ", 
+        RowBox[{"character", " ", "=", " ", 
+         RowBox[{"Which", "[", "\n", "    ", 
+          RowBox[{
+           RowBox[{"AnyTrue", "[", 
+            RowBox[{"realParts", ",", " ", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"Abs", "[", "#", "]"}], " ", "<=", " ", "tolerance"}], 
+              " ", "&"}]}], "]"}], ",", " ", "\"\<Non-hyperbolic\>\"", ",", 
+           "\n", "    ", 
+           RowBox[{
+            RowBox[{"Min", "[", "realParts", "]"}], " ", "<", " ", "0", " ", "<",
+             " ", 
+            RowBox[{"Max", "[", "realParts", "]"}]}], ",", "\n", "      ", 
+           RowBox[{"If", "[", 
+            RowBox[{
+            "hasComplexPair", ",", " ", "\"\<Saddle-focus\>\"", ",", 
+             " ", "\"\<Saddle\>\""}], "]"}], ",", "\n", "    ", 
+           RowBox[{
+            RowBox[{"Max", "[", "realParts", "]"}], " ", "<", " ", "0"}], ",",
+            "\n", "      ", 
+           RowBox[{"If", "[", 
+            RowBox[{
+            "hasComplexPair", ",", " ", "\"\<Stable focus\>\"", ",", 
+             " ", "\"\<Stable node\>\""}], "]"}], ",", "\n", "    ", "True", ",",
+            "\n", "      ", 
+           RowBox[{"If", "[", 
+            RowBox[{
+            "hasComplexPair", ",", " ", "\"\<Unstable focus\>\"", ",", 
+             " ", "\"\<Unstable node\>\""}], "]"}]}], "\n", "  ", "]"}]}], ";",
+         "\n", "\n", "  ", 
+        RowBox[{"<|", "\n", "    ", 
+         RowBox[{
+          RowBox[{"\"\<Position\>\"", " ", "->", " ", "position"}], ",", "\n",
+           "    ", 
+          RowBox[{"\"\<Jacobian\>\"", " ", "->", " ", "jacobian"}], ",", "\n",
+           "    ", 
+          RowBox[{"\"\<Eigenvalues\>\"", " ", "->", " ", "eigenvalues"}], ",",
+           "\n", "    ", 
+          RowBox[{"\"\<Eigenvectors\>\"", " ", "->", " ", "eigenvectors"}], ",",
+           "\n", "    ", 
+          RowBox[{"\"\<Physical\>\"", " ", "->", " ", 
+           RowBox[{"(", 
+            RowBox[{
+             RowBox[{"Min", "[", "position", "]"}], " ", ">=", " ", "0"}], 
+            ")"}]}], ",", "\n", "    ", 
+          RowBox[{"\"\<Character\>\"", " ", "->", " ", "character"}]}], "\n", 
+         "  ", "|>"}]}]}], "\n", "]"}]}], ";"}], "\n", "\n", 
+   RowBox[{"(*", " ", 
+    RowBox[{
+    "Share", " ", "the", " ", "numerical", " ", "results", " ", "between", " ",
+      "this", " ", "table", " ", "and", " ", "later", " ", 
+     RowBox[{"plots", "."}]}], " ", "*)"}], "\n", 
+   RowBox[{
+    RowBox[{"stage3EquilibriumCache", " ", "=", " ", "None"}], ";"}], "\n", "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"stage3SliderEquilibria", "[", "]"}], " ", ":=", " ", 
+     RowBox[{"Module", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{
+         RowBox[{"parameters", " ", "=", " ", 
+          RowBox[{"stage3Parameters", "[", "]"}]}], ",", " ", "points"}], 
+        "}"}], ",", "\n", "  ", 
+       RowBox[{
+        RowBox[{"If", "[", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"stage3EquilibriumCache", " ", "===", " ", "None"}], " ", "||",
+            "\n", "      ", 
+           RowBox[{
+            RowBox[{"stage3EquilibriumCache", "[", 
+             RowBox[{"[", "1", "]"}], "]"}], " ", "=!=", " ", 
+            "parameters"}]}], ",", "\n", "    ", 
+          RowBox[{
+           RowBox[{"points", " ", "=", " ", 
+            RowBox[{"stage3FixedPoints", " ", "@@", " ", "parameters"}]}], ";",
+            "\n", "    ", 
+           RowBox[{"stage3EquilibriumCache", " ", "=", " ", 
+            RowBox[{"{", "\n", "      ", 
+             RowBox[{"parameters", ",", "\n", "      ", 
+              RowBox[{"Map", "[", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{"stage3FixedPointData", "[", 
+                  RowBox[{"#", ",", " ", "parameters"}], "]"}], " ", "&"}], ",",
+                 " ", "points"}], "]"}]}], "\n", "    ", "}"}]}], ";"}]}], 
+         "\n", "  ", "]"}], ";", "\n", "\n", "  ", 
+        RowBox[{"stage3EquilibriumCache", "[", 
+         RowBox[{"[", "2", "]"}], "]"}]}]}], "\n", "]"}]}], ";"}], "\n", "\n", 
+   RowBox[{"(*", " ", 
+    RowBox[{
+    "Round", " ", "displayed", " ", "values", " ", "while", " ", "keeping", " ",
+      "the", " ", "numerical", " ", "results", " ", "in", " ", "the", " ", 
+     RowBox[{"cache", "."}]}], " ", "*)"}], "\n", 
+   RowBox[{
+    RowBox[{
+     RowBox[{"stage3DisplayNumber", "[", "value_", "]"}], " ", ":=", " ", 
+     RowBox[{"NumberForm", "[", 
+      RowBox[{
+       RowBox[{"Chop", "[", 
+        RowBox[{
+         RowBox[{"N", "[", "value", "]"}], ",", " ", 
+         RowBox[{"10", "^", 
+          RowBox[{"-", "10"}]}]}], "]"}], ",", " ", 
+       RowBox[{"{", 
+        RowBox[{"8", ",", " ", "5"}], "}"}]}], "]"}]}], ";"}], "\n", "\n", 
+   RowBox[{"Dynamic", "[", "\n", "  ", 
+    RowBox[{
+     RowBox[{"Module", "[", 
+      RowBox[{
+       RowBox[{"{", 
+        RowBox[{"rows", ",", " ", "headings"}], "}"}], ",", "\n", "    ", 
+       RowBox[{
+        RowBox[{"headings", " ", "=", " ", 
+         RowBox[{"{", 
+          
+          RowBox[{"\"\<Fixed point\>\"", ",", 
+           " ", "\"\<Position (x, y, z)\>\"", ",", " ", "\"\<Character\>\"", ",",
+            "\n", "      ", "\"\<Eigenvalue\>\"", ",", 
+           " ", "\"\<Eigenvector\>\""}], "}"}]}], ";", "\n", "\n", "    ", 
+        RowBox[{"rows", " ", "=", " ", 
+         RowBox[{"KeyValueMap", "[", "\n", "      ", 
+          RowBox[{
+           RowBox[{"Function", "[", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{"name", ",", " ", "data"}], "}"}], ",", "\n", 
+             "        ", 
+             RowBox[{"If", "[", 
+              RowBox[{
+               RowBox[{"MissingQ", "[", "data", "]"}], ",", "\n", 
+               "          ", 
+               RowBox[{"{", "\n", "            ", 
+                RowBox[{
+                 RowBox[{"Style", "[", 
+                  RowBox[{"name", ",", " ", "Bold"}], "]"}], ",", "\n", 
+                 "            ", 
+                 RowBox[{"Switch", "[", 
+                  RowBox[{
+                   RowBox[{"data", "[", 
+                    RowBox[{"[", "1", "]"}], "]"}], ",", "\n", 
+                   "              ", "\"\<NoRealPosition\>\"", ",", 
+                   " ", "\"\<No real position\>\"", ",", "\n", 
+                   "              ", "\"\<UndefinedJacobian\>\"", ",", 
+                   " ", "\"\<Undefined Jacobian\>\"", ",", "\n", 
+                   "              ", "_", ",", " ", "\"\<Undefined\>\""}], 
+                  "\n", "            ", "]"}], ",", "\n", 
+                 "            ", "\"\<\[LongDash]\>\"", ",", 
+                 " ", "\"\<\[LongDash]\>\"", ",", 
+                 " ", "\"\<\[LongDash]\>\""}], "\n", "          ", "}"}], ",",
+                "\n", "          ", 
+               RowBox[{"{", "\n", "            ", 
+                RowBox[{
+                 RowBox[{"Style", "[", 
+                  RowBox[{"name", ",", " ", "Bold"}], "]"}], ",", "\n", 
+                 "            ", 
+                 RowBox[{"Row", "[", 
+                  RowBox[{"{", 
+                   RowBox[{"\"\<(\>\"", ",", " ", 
+                    RowBox[{"Row", "[", 
+                    RowBox[{
+                    RowBox[{"stage3DisplayNumber", " ", "/@", " ", 
+                    RowBox[{"data", "[", "\"\<Position\>\"", "]"}]}], ",", 
+                    " ", "\"\<, \>\""}], "]"}], ",", " ", "\"\<)\>\""}], 
+                   "}"}], "]"}], ",", "\n", "            ", 
+                 RowBox[{"If", "[", 
+                  RowBox[{
+                   RowBox[{"data", "[", "\"\<Physical\>\"", "]"}], ",", "\n", 
+                   "              ", 
+                   RowBox[{"data", "[", "\"\<Character\>\"", "]"}], ",", "\n",
+                    "              ", 
+                   RowBox[{"Column", "[", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"data", "[", "\"\<Character\>\"", "]"}], ",", " ", 
+                    RowBox[{"Style", "[", 
+                    
+                    RowBox[{"\"\<Outside physical region\>\"", ",", " ", 
+                    "Gray"}], "]"}]}], "}"}], "]"}]}], "\n", "            ", 
+                  "]"}], ",", "\n", "            ", 
+                 RowBox[{"Column", "[", 
+                  RowBox[{
+                   RowBox[{"stage3DisplayNumber", " ", "/@", " ", 
+                    RowBox[{"data", "[", "\"\<Eigenvalues\>\"", "]"}]}], ",", 
+                   " ", 
+                   RowBox[{"Alignment", " ", "->", " ", "Center"}]}], "]"}], ",",
+                  "\n", "            ", 
+                 RowBox[{"Column", "[", "\n", "              ", 
+                  RowBox[{
+                   RowBox[{
+                    RowBox[{"(", 
+                    RowBox[{
+                    RowBox[{"Row", "[", 
+                    RowBox[{"{", 
+                    RowBox[{"\"\<(\>\"", ",", " ", 
+                    RowBox[{"Row", "[", 
+                    RowBox[{
+                    RowBox[{"stage3DisplayNumber", " ", "/@", " ", "#"}], ",",
+                     " ", "\"\<, \>\""}], "]"}], ",", " ", "\"\<)\>\""}], 
+                    "}"}], "]"}], " ", "&"}], ")"}], " ", "/@", "\n", 
+                    "                ", 
+                    RowBox[{"data", "[", "\"\<Eigenvectors\>\"", "]"}]}], ",",
+                    "\n", "              ", 
+                   RowBox[{"Alignment", " ", "->", " ", "Center"}]}], "\n", 
+                  "            ", "]"}]}], "\n", "          ", "}"}]}], "\n", 
+              "        ", "]"}]}], "\n", "      ", "]"}], ",", "\n", "      ", 
+           RowBox[{"stage3SliderEquilibria", "[", "]"}]}], "\n", "    ", 
+          "]"}]}], ";", "\n", "\n", "    ", 
+        RowBox[{"Grid", "[", "\n", "      ", 
+         RowBox[{
+          RowBox[{"Prepend", "[", 
+           RowBox[{"rows", ",", " ", 
+            RowBox[{
+             RowBox[{
+              RowBox[{"Style", "[", 
+               RowBox[{"#", ",", " ", "Bold"}], "]"}], " ", "&"}], " ", "/@", 
+             " ", "headings"}]}], "]"}], ",", "\n", "      ", 
+          RowBox[{"Frame", " ", "->", " ", "All"}], ",", " ", 
+          RowBox[{"Alignment", " ", "->", " ", "Center"}], ",", " ", 
+          RowBox[{"Spacings", " ", "->", " ", 
+           RowBox[{"{", 
+            RowBox[{"1.4", ",", " ", "1"}], "}"}]}], ",", "\n", "      ", 
+          RowBox[{"Background", " ", "->", " ", 
+           RowBox[{"{", 
+            RowBox[{"None", ",", " ", 
+             RowBox[{"{", 
+              RowBox[{"LightGray", ",", " ", 
+               RowBox[{"{", 
+                RowBox[{"White", ",", " ", 
+                 RowBox[{"GrayLevel", "[", "0.97", "]"}]}], "}"}]}], "}"}]}], 
+            "}"}]}], ",", "\n", "      ", 
+          RowBox[{"BaseStyle", " ", "->", " ", 
+           RowBox[{"{", 
+            RowBox[{"FontSize", " ", "->", " ", "14"}], "}"}]}]}], "\n", 
+         "    ", "]"}]}]}], "\n", "  ", "]"}], ",", "\n", "  ", 
+     RowBox[{"TrackedSymbols", " ", ":>", " ", 
+      RowBox[{"{", "\n", "    ", 
+       RowBox[{
+       "stage3Beta", ",", " ", "stage3Eps", ",", " ", "stage3Delta", ",", " ",
+         "stage3Eta", ",", " ", "stage3Mu", ",", " ", "stage3Nu"}], "\n", 
+       "  ", "}"}]}]}], "\n", "]"}]}]}]], "Code",
+ CellChangeTimes->{4.005723480169014*^9},
+ CellLabel->
+  "In[325]:=",ExpressionUUID->"814c9d93-60c9-d141-b12b-da3715901b60"],
+
+Cell[BoxData[
+ DynamicBox[ToBoxes[
+   Module[{$CellContext`rows, $CellContext`headings}, $CellContext`headings = \
+{"Fixed point", "Position (x, y, z)", "Character", "Eigenvalue", 
+       "Eigenvector"}; $CellContext`rows = KeyValueMap[
+       Function[{$CellContext`name, $CellContext`data}, 
+        If[
+         MissingQ[$CellContext`data], {
+          Style[$CellContext`name, Bold], 
+          Switch[
+           Part[$CellContext`data, 1], "NoRealPosition", "No real position", 
+           "UndefinedJacobian", "Undefined Jacobian", 
+           Blank[], "Undefined"], "\[LongDash]", "\[LongDash]", 
+          "\[LongDash]"}, {
+          Style[$CellContext`name, Bold], 
+          Row[{"(", 
+            Row[
+             Map[$CellContext`stage3DisplayNumber, 
+              $CellContext`data["Position"]], ", "], ")"}], 
+          If[
+           $CellContext`data["Physical"], 
+           $CellContext`data["Character"], 
+           Column[{
+             $CellContext`data["Character"], 
+             Style["Outside physical region", Gray]}]], 
+          Column[
+           Map[$CellContext`stage3DisplayNumber, 
+            $CellContext`data["Eigenvalues"]], Alignment -> Center], 
+          Column[
+           Map[Row[{"(", 
+              Row[
+               Map[$CellContext`stage3DisplayNumber, #], ", "], ")"}]& , 
+            $CellContext`data["Eigenvectors"]], Alignment -> Center]}]], 
+       $CellContext`stage3SliderEquilibria[]]; Grid[
+      Prepend[$CellContext`rows, 
+       Map[Style[#, Bold]& , $CellContext`headings]], Frame -> All, Alignment -> 
+      Center, Spacings -> {1.4, 1}, Background -> {None, {LightGray, {White, 
+          GrayLevel[0.97]}}}, BaseStyle -> {FontSize -> 14}]], StandardForm],
+  ImageSizeCache->{
+   789.0091087846756, {129.5659679093398, 133.88696417128665`}},
+  TrackedSymbols:>{$CellContext`stage3Beta, $CellContext`stage3Eps, \
+$CellContext`stage3Delta, $CellContext`stage3Eta, $CellContext`stage3Mu, \
+$CellContext`stage3Nu}]], "Output",
+ CellChangeTimes->{4.0057234807238274`*^9},
+ CellLabel->
+  "Out[329]=",ExpressionUUID->"a0f2d4c7-d384-ee4c-ba4f-e10bab58aed6"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Now, just as we did in Stage 1, we can add these fixed points to the \
+trajectory plot and show their real eigenvectors as arrows which are coloured \
+based on the sign of the eigenvalue.\
+\>", "Subsubsection",
+ CellChangeTimes->{{4.005723707274687*^9, 4.0057237726965256`*^9}, {
+  4.0057238978237286`*^9, 
+  4.0057238992280426`*^9}},ExpressionUUID->"f518e8c6-36de-c646-b4f9-\
+30124a3a6307"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[{
+ RowBox[{
+  RowBox[{
+   RowBox[{
+    RowBox[{"stage3FixedPointPlot", "[", "]"}], " ", ":=", " ", 
+    RowBox[{"Module", "[", "\n", "  ", 
+     RowBox[{
+      RowBox[{"{", 
+       RowBox[{
+       "base", ",", " ", "bounds", ",", " ", "data", ",", " ", "visible", ",",
+         " ", "overlay", ",", " ", "inBoundsQ", ",", " ", "arrowGraphics", ",",
+         "\n", "   ", 
+        RowBox[{"tolerance", " ", "=", " ", 
+         RowBox[{"10", "^", 
+          RowBox[{"-", "8"}]}]}], ",", " ", 
+        RowBox[{"arrowLength", " ", "=", " ", "0.13"}], ",", "\n", "   ", 
+        RowBox[{"outwardColor", " ", "=", " ", 
+         RowBox[{"Darker", "[", 
+          RowBox[{"Red", ",", " ", "0.1"}], "]"}]}], ",", " ", 
+        RowBox[{"inwardColor", " ", "=", " ", 
+         RowBox[{"Darker", "[", 
+          RowBox[{"Green", ",", " ", "0.35"}], "]"}]}]}], "}"}], ",", "\n", 
+      "\n", "  ", 
+      RowBox[{
+       RowBox[{"base", " ", "=", " ", 
+        RowBox[{"stage3TrajectoryPlot", "[", "]"}]}], ";", "\n", "  ", 
+       RowBox[{"If", "[", 
+        RowBox[{
+         RowBox[{"base", " ", "===", " ", "$Failed"}], ",", " ", 
+         RowBox[{"Return", "[", "$Failed", "]"}]}], "]"}], ";", "\n", "\n", 
+       "  ", 
+       RowBox[{"bounds", " ", "=", " ", "stage3PlotRange"}], ";", "\n", "  ", 
+       RowBox[{"data", " ", "=", " ", 
+        RowBox[{"stage3SliderEquilibria", "[", "]"}]}], ";", "\n", "\n", "  ", 
+       RowBox[{
+        RowBox[{"inBoundsQ", "[", "position_", "]"}], " ", ":=", " ", 
+        RowBox[{"And", " ", "@@", " ", 
+         RowBox[{"MapThread", "[", "\n", "    ", 
+          RowBox[{
+           RowBox[{
+            RowBox[{"(", 
+             RowBox[{
+              RowBox[{"#2", "[", 
+               RowBox[{"[", "1", "]"}], "]"}], " ", "<=", " ", "#1", " ", "<=",
+               " ", 
+              RowBox[{"#2", "[", 
+               RowBox[{"[", "2", "]"}], "]"}]}], ")"}], " ", "&"}], ",", " ", 
+           RowBox[{"{", 
+            RowBox[{"position", ",", " ", "bounds"}], "}"}]}], "\n", "  ", 
+          "]"}]}]}], ";", "\n", "\n", "  ", 
+       RowBox[{"visible", " ", "=", " ", 
+        RowBox[{"Select", "[", 
+         RowBox[{"data", ",", "\n", "    ", 
+          RowBox[{
+           RowBox[{"If", "[", 
+            RowBox[{
+             RowBox[{"AssociationQ", "[", "#", "]"}], ",", "\n", "      ", 
+             RowBox[{
+              RowBox[{"TrueQ", "[", 
+               RowBox[{"#", "[", "\"\<Physical\>\"", "]"}], "]"}], " ", "&&", 
+              " ", 
+              RowBox[{"inBoundsQ", "[", 
+               RowBox[{"#", "[", "\"\<Position\>\"", "]"}], "]"}]}], ",", 
+             "\n", "      ", "False"}], "\n", "    ", "]"}], " ", "&"}]}], 
+         "\n", "  ", "]"}]}], ";", "\n", "\n", "  ", 
+       RowBox[{"(*", " ", 
+        RowBox[{
+        "Draw", " ", "each", " ", "real", " ", "eigendirection", " ", "on", " ",
+          "both", " ", "sides", " ", "where", " ", "the", " ", "plot", " ", 
+         "box", " ", 
+         RowBox[{"permits", "."}]}], " ", "*)"}], "\n", "  ", 
+       RowBox[{
+        RowBox[{"arrowGraphics", "[", 
+         RowBox[{
+         "position_", ",", " ", "eigenvalue_", ",", " ", "eigenvector_"}], 
+         "]"}], " ", ":=", " ", 
+        RowBox[{"If", "[", "\n", "    ", 
+         RowBox[{
+          RowBox[{
+           RowBox[{
+            RowBox[{"Abs", "[", 
+             RowBox[{"Im", "[", "eigenvalue", "]"}], "]"}], " ", ">", " ", 
+            "tolerance"}], " ", "||", "\n", "      ", 
+           RowBox[{
+            RowBox[{"Abs", "[", 
+             RowBox[{"Re", "[", "eigenvalue", "]"}], "]"}], " ", "<=", " ", 
+            "tolerance"}], " ", "||", "\n", "      ", 
+           RowBox[{
+            RowBox[{"Norm", "[", 
+             RowBox[{"Re", "[", "eigenvector", "]"}], "]"}], " ", "<=", " ", 
+            "tolerance"}]}], ",", "\n", "    ", 
+          RowBox[{"{", "}"}], ",", "\n", "\n", "    ", 
+          RowBox[{"Module", "[", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"direction", ",", " ", "stableQ"}], "}"}], ",", "\n", 
+            "      ", 
+            RowBox[{
+             RowBox[{"direction", " ", "=", " ", 
+              RowBox[{"Normalize", "[", 
+               RowBox[{"Re", "[", "eigenvector", "]"}], "]"}]}], ";", "\n", 
+             "      ", 
+             RowBox[{"stableQ", " ", "=", " ", 
+              RowBox[{
+               RowBox[{"Re", "[", "eigenvalue", "]"}], " ", "<", " ", "0"}]}],
+              ";", "\n", "\n", "      ", 
+             RowBox[{"{", "\n", "        ", 
+              RowBox[{
+               RowBox[{"If", "[", 
+                RowBox[{
+                "stableQ", ",", " ", "inwardColor", ",", " ", 
+                 "outwardColor"}], "]"}], ",", "\n", "        ", 
+               RowBox[{"AbsoluteThickness", "[", "2.5", "]"}], ",", "\n", 
+               "        ", 
+               RowBox[{"Arrowheads", "[", "0.025", "]"}], ",", "\n", "\n", 
+               "        ", 
+               RowBox[{"Table", "[", "\n", "          ", 
+                RowBox[{
+                 RowBox[{"Module", "[", 
+                  RowBox[{
+                   RowBox[{"{", 
+                    RowBox[{
+                    "ray", ",", " ", "limits", ",", " ", "length", ",", " ", 
+                    "tip"}], "}"}], ",", "\n", "            ", 
+                   RowBox[{
+                    RowBox[{"ray", " ", "=", " ", 
+                    RowBox[{"side", " ", "direction"}]}], ";", "\n", "\n", 
+                    "            ", 
+                    RowBox[{"(*", " ", 
+                    RowBox[{
+                    "Shorten", " ", "the", " ", "arrow", " ", "at", " ", 
+                    "the", " ", "boundary", " ", "without", " ", "changing", " ",
+                     "its", " ", 
+                    RowBox[{"direction", "."}]}], " ", "*)"}], "\n", 
+                    "            ", 
+                    RowBox[{"limits", " ", "=", " ", 
+                    RowBox[{"MapThread", "[", "\n", "              ", 
+                    RowBox[{
+                    RowBox[{
+                    RowBox[{"Which", "[", "\n", "                ", 
+                    RowBox[{
+                    RowBox[{"#2", " ", ">", " ", "tolerance"}], ",", " ", 
+                    RowBox[{
+                    RowBox[{"(", 
+                    RowBox[{
+                    RowBox[{"#3", "[", 
+                    RowBox[{"[", "2", "]"}], "]"}], " ", "-", " ", "#1"}], 
+                    ")"}], "/", "#2"}], ",", "\n", "                ", 
+                    RowBox[{"#2", " ", "<", " ", 
+                    RowBox[{"-", "tolerance"}]}], ",", " ", 
+                    RowBox[{
+                    RowBox[{"(", 
+                    RowBox[{
+                    RowBox[{"#3", "[", 
+                    RowBox[{"[", "1", "]"}], "]"}], " ", "-", " ", "#1"}], 
+                    ")"}], "/", "#2"}], ",", "\n", "                ", "True",
+                     ",", " ", "Infinity"}], "\n", "              ", "]"}], 
+                    " ", "&"}], ",", "\n", "              ", 
+                    RowBox[{"{", 
+                    RowBox[{"position", ",", " ", "ray", ",", " ", "bounds"}],
+                     "}"}]}], "\n", "            ", "]"}]}], ";", "\n", "\n", 
+                    "            ", 
+                    RowBox[{"length", " ", "=", " ", 
+                    RowBox[{"Min", "[", 
+                    RowBox[{"arrowLength", ",", " ", 
+                    RowBox[{"Min", "[", "limits", "]"}]}], "]"}]}], ";", "\n",
+                     "\n", "            ", 
+                    RowBox[{"If", "[", 
+                    RowBox[{
+                    RowBox[{"length", " ", "<=", " ", "tolerance"}], ",", 
+                    "\n", "              ", 
+                    RowBox[{"{", "}"}], ",", "\n", "              ", 
+                    RowBox[{
+                    RowBox[{"tip", " ", "=", " ", 
+                    RowBox[{"position", " ", "+", " ", 
+                    RowBox[{"length", " ", "ray"}]}]}], ";", "\n", 
+                    "              ", 
+                    RowBox[{"Tooltip", "[", "\n", "                ", 
+                    RowBox[{
+                    RowBox[{"Arrow", "[", 
+                    RowBox[{"If", "[", 
+                    RowBox[{"stableQ", ",", " ", 
+                    RowBox[{"{", 
+                    RowBox[{"tip", ",", " ", "position"}], "}"}], ",", " ", 
+                    RowBox[{"{", 
+                    RowBox[{"position", ",", " ", "tip"}], "}"}]}], "]"}], 
+                    "]"}], ",", "\n", "                ", 
+                    RowBox[{"Row", "[", 
+                    RowBox[{"{", 
+                    RowBox[{"\"\<\[Lambda] = \>\"", ",", " ", 
+                    RowBox[{"stage3DisplayNumber", "[", 
+                    RowBox[{"Re", "[", "eigenvalue", "]"}], "]"}]}], "}"}], 
+                    "]"}]}], "\n", "              ", "]"}]}]}], "\n", 
+                    "            ", "]"}]}]}], "\n", "          ", "]"}], ",",
+                  "\n", "          ", 
+                 RowBox[{"{", 
+                  RowBox[{"side", ",", " ", 
+                   RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"-", "1"}], ",", " ", "1"}], "}"}]}], "}"}]}], 
+                "\n", "        ", "]"}]}], "\n", "      ", "}"}]}]}], "\n", 
+           "    ", "]"}]}], "\n", "  ", "]"}]}], ";", "\n", "\n", "  ", 
+       RowBox[{"overlay", " ", "=", " ", 
+        RowBox[{"Graphics3D", "[", "\n", "    ", 
+         RowBox[{"KeyValueMap", "[", "\n", "      ", 
+          RowBox[{
+           RowBox[{"Function", "[", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{"name", ",", " ", "pointData"}], "}"}], ",", "\n", 
+             "        ", 
+             RowBox[{"With", "[", 
+              RowBox[{
+               RowBox[{"{", 
+                RowBox[{"position", " ", "=", " ", 
+                 RowBox[{"pointData", "[", "\"\<Position\>\"", "]"}]}], "}"}],
+                ",", "\n", "          ", 
+               RowBox[{"{", "\n", "            ", 
+                RowBox[{
+                 RowBox[{"MapThread", "[", "\n", "              ", 
+                  RowBox[{
+                   RowBox[{
+                    RowBox[{"arrowGraphics", "[", 
+                    RowBox[{"position", ",", " ", "#1", ",", " ", "#2"}], 
+                    "]"}], " ", "&"}], ",", "\n", "              ", 
+                   RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"pointData", "[", "\"\<Eigenvalues\>\"", "]"}], ",",
+                     " ", 
+                    RowBox[{"pointData", "[", "\"\<Eigenvectors\>\"", "]"}]}],
+                     "}"}]}], "\n", "            ", "]"}], ",", "\n", 
+                 "            ", 
+                 RowBox[{"{", "\n", "              ", 
+                  RowBox[{"Black", ",", " ", 
+                   RowBox[{"AbsolutePointSize", "[", "11", "]"}], ",", "\n", 
+                   "              ", 
+                   RowBox[{"Tooltip", "[", 
+                    RowBox[{
+                    RowBox[{"Point", "[", "position", "]"}], ",", " ", 
+                    RowBox[{"Row", "[", 
+                    RowBox[{"{", 
+                    RowBox[{"name", ",", " ", "\"\<  \>\"", ",", " ", 
+                    RowBox[{"pointData", "[", "\"\<Character\>\"", "]"}]}], 
+                    "}"}], "]"}]}], "]"}], ",", "\n", "              ", 
+                   RowBox[{"Text", "[", 
+                    RowBox[{
+                    RowBox[{"Style", "[", 
+                    RowBox[{"name", ",", " ", "16", ",", " ", "Bold"}], "]"}],
+                     ",", " ", "position", ",", " ", 
+                    RowBox[{"{", 
+                    RowBox[{
+                    RowBox[{"-", "1.2"}], ",", " ", 
+                    RowBox[{"-", "1.2"}]}], "}"}]}], "]"}]}], "\n", 
+                  "            ", "}"}]}], "\n", "          ", "}"}]}], "\n", 
+              "        ", "]"}]}], "\n", "      ", "]"}], ",", "\n", "      ",
+            "visible"}], "\n", "    ", "]"}], "\n", "  ", "]"}]}], ";", "\n", 
+       "\n", "  ", 
+       RowBox[{"Show", "[", 
+        RowBox[{"base", ",", " ", "overlay", ",", " ", 
+         RowBox[{"PlotRange", " ", "->", " ", "bounds"}], ",", " ", 
+         RowBox[{"SphericalRegion", " ", "->", " ", "True"}]}], "]"}]}]}], 
+     "\n", "]"}]}], ";"}], "\n"}], "\n", 
+ RowBox[{"Dynamic", "[", "\n", "  ", 
+  RowBox[{
+   RowBox[{"Replace", "[", 
+    RowBox[{
+     RowBox[{"stage3FixedPointPlot", "[", "]"}], ",", "\n", "    ", 
+     RowBox[{"$Failed", " ", "->", " ", 
+      RowBox[{"Style", "[", 
+       RowBox[{"\"\<The trajectory integration ended early.\>\"", ",", " ", 
+        "16"}], "]"}]}]}], "\n", "  ", "]"}], ",", "\n", "  ", 
+   RowBox[{"TrackedSymbols", " ", ":>", " ", 
+    RowBox[{"{", "\n", "    ", 
+     RowBox[{
+     "stage3Beta", ",", " ", "stage3Eps", ",", " ", "stage3Delta", ",", " ", 
+      "stage3Eta", ",", " ", "stage3Mu", ",", " ", "stage3Nu", ",", "\n", 
+      "    ", "stage3X0", ",", " ", "stage3Y0", ",", " ", "stage3Z0", ",", 
+      " ", "stage3TauMax", ",", " ", "stage3PlotRange"}], "\n", "  ", "}"}]}],
+    ",", "\n", "  ", 
+   RowBox[{"SynchronousUpdating", " ", "->", " ", "False"}]}], "\n", 
+  "]"}]}], "Code",
+ CellChangeTimes->{{4.0057237804078865`*^9, 4.0057237871849537`*^9}},
+ CellLabel->
+  "In[330]:=",ExpressionUUID->"edfef5a4-555a-be47-a1df-f21cd3052b63"],
+
+Cell[BoxData[
+ DynamicBox[ToBoxes[
+   Replace[
+    $CellContext`stage3FixedPointPlot[], $Failed -> 
+    Style["The trajectory integration ended early.", 16]], StandardForm],
+  ImageSizeCache->{525., {260.4938232001383, 264.5061767998617}},
+  SynchronousUpdating->False,
+  TrackedSymbols:>{$CellContext`stage3Beta, $CellContext`stage3Eps, \
+$CellContext`stage3Delta, $CellContext`stage3Eta, $CellContext`stage3Mu, \
+$CellContext`stage3Nu, $CellContext`stage3X0, $CellContext`stage3Y0, \
+$CellContext`stage3Z0, $CellContext`stage3TauMax, \
+$CellContext`stage3PlotRange}]], "Output",
+ CellChangeTimes->{4.0057237892192287`*^9},
+ CellLabel->
+  "Out[331]=",ExpressionUUID->"7db69485-8370-d54f-991d-62fca798b4a3"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+In order to evaluate whether this behaviour is chaotic we can measure the \
+separation over time of two very similar initial positions. For this \
+calculation we will start with an arbitrary initial position then run a \
+simulation for a while to get rid of transient effects and ensure we are on \
+in this chaotic subspace. From here we take the current position and create \
+another starting point very close to it and run both simulations. We then \
+plot the log distance between these trajectories over time on a graph. We \
+then fit a line to the region before the separation gets close to order 10^0 \
+and stops growing. The slope of this line tells us the Lyapunov exponent and \
+the r squared value tells how well it can be modelled as chaos.\
+\>", "Subsubsection",
+ CellChangeTimes->{{4.0057244198188457`*^9, 
+  4.0057247156634903`*^9}},ExpressionUUID->"b7cd8fef-ef86-b542-a81f-\
+dc21f3a0f8c5"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"Manipulate", "[", "\n", "  ", 
+  RowBox[{
+   RowBox[{"Module", "[", "\n", "    ", 
+    RowBox[{
+     RowBox[{"{", "\n", "      ", 
+      RowBox[{
+       RowBox[{"beta", " ", "=", " ", "0.5"}], ",", " ", 
+       RowBox[{"eps", " ", "=", " ", "1.3"}], ",", " ", 
+       RowBox[{"delta", " ", "=", " ", "0.4"}], ",", "\n", "      ", 
+       RowBox[{"x0", " ", "=", " ", "0.8"}], ",", " ", 
+       RowBox[{"y0", " ", "=", " ", "0.2"}], ",", " ", 
+       RowBox[{"z0", " ", "=", " ", "0.1"}], ",", "\n", "      ", "x", ",", 
+       " ", "y", ",", " ", "z", ",", " ", "u", ",", " ", "v", ",", " ", "w", ",",
+        " ", "tau", ",", " ", "fitTime", ",", "\n", "      ", "logRHS", ",", 
+       " ", "solve", ",", " ", "populations", ",", " ", "settledSolution", ",",
+        " ", "settledState", ",", "\n", "      ", "perturbationDistance", ",",
+        " ", "perturbedState", ",", " ", "original", ",", " ", "nearby", ",", 
+       "\n", "      ", "comparisonTimes", ",", " ", "separationData", ",", 
+       " ", "positiveData", ",", "\n", "      ", "fitStart", ",", " ", 
+       "fitEnd", ",", " ", "fitData", ",", " ", "fit", ",", " ", "slope", ",",
+        " ", "separationPlot"}], "\n", "    ", "}"}], ",", "\n", "\n", "    ", 
+     RowBox[{
+      RowBox[{"fitStart", " ", "=", " ", 
+       RowBox[{"fitStartFraction", " ", "comparisonTime"}]}], ";", "\n", 
+      "    ", 
+      RowBox[{"fitEnd", " ", "=", " ", 
+       RowBox[{"fitEndFraction", " ", "comparisonTime"}]}], ";", "\n", "\n", 
+      "    ", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{"fitEnd", " ", "<=", " ", "fitStart"}], ",", "\n", "      ", 
+        RowBox[{"Return", "[", 
+         RowBox[{"Style", "[", 
+          
+          RowBox[{"\"\<The fit end must be later than the fit start.\>\"", ",",
+            " ", "Red"}], "]"}], "]"}]}], "\n", "    ", "]"}], ";", "\n", 
+      "\n", "    ", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"Min", "[", 
+          RowBox[{"x0", ",", " ", "y0", ",", " ", "z0"}], "]"}], " ", "<=", 
+         " ", "0"}], ",", "\n", "      ", 
+        RowBox[{"Return", "[", 
+         RowBox[{"Style", "[", 
+          
+          RowBox[{"\"\<Set all three initial populations above zero.\>\"", ",",
+            " ", "Red"}], "]"}], "]"}]}], "\n", "    ", "]"}], ";", "\n", 
+      "\n", "    ", 
+      RowBox[{"(*", " ", 
+       RowBox[{
+        RowBox[{"Derive", " ", "the", " ", "log"}], "-", 
+        RowBox[{
+        "population", " ", "equations", " ", "from", " ", "the", " ", "Stage",
+          " ", "3", " ", 
+         RowBox[{"model", "."}]}]}], " ", "*)"}], "\n", "    ", 
+      RowBox[{"logRHS", " ", "=", " ", 
+       RowBox[{
+        RowBox[{"MapThread", "[", "\n", "      ", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"Cancel", "[", 
+            RowBox[{"#1", "/", "#2"}], "]"}], " ", "&"}], ",", "\n", "      ", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"stage3RHS", "[", 
+             RowBox[{
+             "x", ",", " ", "y", ",", " ", "z", ",", " ", "beta", ",", " ", 
+              "eps", ",", " ", "delta", ",", " ", "eta", ",", " ", "mu", ",", 
+              " ", "nu"}], "]"}], ",", " ", 
+            RowBox[{"{", 
+             RowBox[{"x", ",", " ", "y", ",", " ", "z"}], "}"}]}], "}"}]}], 
+         "\n", "    ", "]"}], " ", "/.", " ", 
+        RowBox[{"{", 
+         RowBox[{
+          RowBox[{"x", " ", "->", " ", 
+           RowBox[{"Exp", "[", 
+            RowBox[{"u", "[", "tau", "]"}], "]"}]}], ",", " ", 
+          RowBox[{"y", " ", "->", " ", 
+           RowBox[{"Exp", "[", 
+            RowBox[{"v", "[", "tau", "]"}], "]"}]}], ",", " ", 
+          RowBox[{"z", " ", "->", " ", 
+           RowBox[{"Exp", "[", 
+            RowBox[{"w", "[", "tau", "]"}], "]"}]}]}], "}"}]}]}], ";", "\n", 
+      "\n", "    ", 
+      RowBox[{
+       RowBox[{"solve", "[", 
+        RowBox[{"initial_", ",", " ", "duration_"}], "]"}], " ", ":=", " ", 
+       RowBox[{"Module", "[", 
+        RowBox[{
+         RowBox[{"{", "solution", "}"}], ",", "\n", "      ", 
+         RowBox[{
+          RowBox[{"solution", " ", "=", " ", 
+           RowBox[{"NDSolveValue", "[", "\n", "        ", 
+            RowBox[{
+             RowBox[{"Join", "[", "\n", "          ", 
+              RowBox[{
+               RowBox[{"Thread", "[", 
+                RowBox[{
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{
+                    RowBox[{"u", "'"}], "[", "tau", "]"}], ",", " ", 
+                   RowBox[{
+                    RowBox[{"v", "'"}], "[", "tau", "]"}], ",", " ", 
+                   RowBox[{
+                    RowBox[{"w", "'"}], "[", "tau", "]"}]}], "}"}], " ", "==",
+                  " ", "logRHS"}], "]"}], ",", "\n", "          ", 
+               RowBox[{"Thread", "[", 
+                RowBox[{
+                 RowBox[{"{", 
+                  RowBox[{
+                   RowBox[{"u", "[", "0", "]"}], ",", " ", 
+                   RowBox[{"v", "[", "0", "]"}], ",", " ", 
+                   RowBox[{"w", "[", "0", "]"}]}], "}"}], " ", "==", " ", 
+                 RowBox[{"Log", "[", "initial", "]"}]}], "]"}]}], "\n", 
+              "        ", "]"}], ",", "\n", "        ", 
+             RowBox[{"{", 
+              RowBox[{"u", ",", " ", "v", ",", " ", "w"}], "}"}], ",", " ", 
+             RowBox[{"{", 
+              RowBox[{"tau", ",", " ", "0", ",", " ", "duration"}], "}"}], ",",
+              "\n", "        ", 
+             RowBox[{"MaxSteps", " ", "->", " ", "Infinity"}], ",", " ", 
+             RowBox[{"MaxStepSize", " ", "->", " ", "0.5"}], ",", "\n", 
+             "        ", 
+             RowBox[{"AccuracyGoal", " ", "->", " ", "12"}], ",", " ", 
+             RowBox[{"PrecisionGoal", " ", "->", " ", "10"}]}], "\n", 
+            "      ", "]"}]}], ";", "\n", "\n", "      ", 
+          RowBox[{"(*", " ", 
+           RowBox[{
+           "Check", " ", "that", " ", "the", " ", "solution", " ", "covers", " ",
+             "the", " ", "full", " ", "requested", " ", 
+            RowBox[{"interval", "."}]}], " ", "*)"}], "\n", "      ", 
+          RowBox[{"If", "[", "\n", "        ", 
+           RowBox[{
+            RowBox[{
+             RowBox[{"MatchQ", "[", 
+              RowBox[{"solution", ",", "\n", "          ", 
+               RowBox[{"{", 
+                RowBox[{
+                "_InterpolatingFunction", ",", " ", "_InterpolatingFunction", 
+                 ",", " ", "_InterpolatingFunction"}], "}"}]}], "]"}], " ", "&&",
+              "\n", "          ", 
+             RowBox[{"AllTrue", "[", 
+              RowBox[{"solution", ",", " ", 
+               RowBox[{
+                RowBox[{
+                 RowBox[{
+                  RowBox[{"#", "[", "\"\<Domain\>\"", "]"}], "[", 
+                  RowBox[{"[", 
+                   RowBox[{"1", ",", " ", "2"}], "]"}], "]"}], " ", ">=", " ",
+                  "duration"}], " ", "&"}]}], "]"}]}], ",", "\n", "        ", 
+            "solution", ",", "\n", "        ", "$Failed"}], "\n", "      ", 
+           "]"}]}]}], "\n", "    ", "]"}]}], ";", "\n", "\n", "    ", 
+      RowBox[{
+       RowBox[{"populations", "[", 
+        RowBox[{"solution_", ",", " ", "time_"}], "]"}], " ", ":=", " ", 
+       RowBox[{"Exp", "[", 
+        RowBox[{"(", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"#", "[", "time", "]"}], " ", "&"}], " ", "/@", " ", 
+          "solution"}], ")"}], "]"}]}], ";", "\n", "\n", "    ", 
+      RowBox[{"(*", " ", 
+       RowBox[{
+       "Let", " ", "the", " ", "initial", " ", "trajectory", " ", "settle", " ",
+         "before", " ", "applying", " ", "the", " ", 
+        RowBox[{"perturbation", "."}]}], " ", "*)"}], "\n", "    ", 
+      RowBox[{"settledSolution", " ", "=", " ", 
+       RowBox[{"solve", "[", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"x0", ",", " ", "y0", ",", " ", "z0"}], "}"}], ",", " ", 
+         "settlingTime"}], "]"}]}], ";", "\n", "    ", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{"settledSolution", " ", "===", " ", "$Failed"}], ",", "\n", 
+        "      ", 
+        RowBox[{"Return", "[", 
+         RowBox[{"Style", "[", 
+          
+          RowBox[{"\"\<The settling simulation ended early.\>\"", ",", " ", 
+           "Red"}], "]"}], "]"}]}], "\n", "    ", "]"}], ";", "\n", "\n", 
+      "    ", 
+      RowBox[{"settledState", " ", "=", " ", 
+       RowBox[{"populations", "[", 
+        RowBox[{"settledSolution", ",", " ", "settlingTime"}], "]"}]}], ";", 
+      "\n", "    ", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"!", " ", 
+          RowBox[{"VectorQ", "[", 
+           RowBox[{"settledState", ",", " ", "NumberQ"}], "]"}]}], " ", "||", 
+         " ", 
+         RowBox[{
+          RowBox[{"Min", "[", "settledState", "]"}], " ", "<=", " ", "0"}]}], 
+        ",", "\n", "      ", 
+        RowBox[{"Return", "[", 
+         RowBox[{"Style", "[", 
+          
+          RowBox[{"\"\<A settled population became too small numerically.\>\"",
+            ",", " ", "Red"}], "]"}], "]"}]}], "\n", "    ", "]"}], ";", "\n",
+       "\n", "    ", 
+      RowBox[{"(*", " ", 
+       RowBox[{
+       "Set", " ", "the", " ", "Euclidean", " ", "separation", " ", "between",
+         " ", "the", " ", "two", " ", "initial", " ", 
+        RowBox[{"states", "."}]}], " ", "*)"}], "\n", "    ", 
+      RowBox[{"perturbationDistance", " ", "=", " ", 
+       RowBox[{"10.", "^", "distancePower"}]}], ";", "\n", "    ", 
+      RowBox[{"perturbedState", " ", "=", " ", 
+       RowBox[{"settledState", " ", "+", "\n", "      ", 
+        RowBox[{"perturbationDistance", " ", 
+         RowBox[{"Normalize", "[", 
+          RowBox[{"{", 
+           RowBox[{"1.", ",", " ", "1.", ",", " ", "1."}], "}"}], "]"}]}]}]}],
+       ";", "\n", "\n", "    ", 
+      RowBox[{"original", " ", "=", " ", 
+       RowBox[{"solve", "[", 
+        RowBox[{"settledState", ",", " ", "comparisonTime"}], "]"}]}], ";", 
+      "\n", "    ", 
+      RowBox[{"nearby", " ", "=", " ", 
+       RowBox[{"solve", "[", 
+        RowBox[{"perturbedState", ",", " ", "comparisonTime"}], "]"}]}], ";", 
+      "\n", "\n", "    ", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"original", " ", "===", " ", "$Failed"}], " ", "||", " ", 
+         RowBox[{"nearby", " ", "===", " ", "$Failed"}]}], ",", "\n", 
+        "      ", 
+        RowBox[{"Return", "[", 
+         RowBox[{"Style", "[", 
+          
+          RowBox[{"\"\<A comparison trajectory ended early.\>\"", ",", " ", 
+           "Red"}], "]"}], "]"}]}], "\n", "    ", "]"}], ";", "\n", "\n", 
+      "    ", 
+      RowBox[{"comparisonTimes", " ", "=", " ", 
+       RowBox[{"Subdivide", "[", 
+        RowBox[{"0.", ",", " ", 
+         RowBox[{"N", "[", "comparisonTime", "]"}], ",", " ", "3000"}], 
+        "]"}]}], ";", "\n", "    ", 
+      RowBox[{"separationData", " ", "=", " ", 
+       RowBox[{"Table", "[", "\n", "      ", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"time", ",", " ", 
+           RowBox[{"Norm", "[", 
+            RowBox[{
+             RowBox[{"populations", "[", 
+              RowBox[{"nearby", ",", " ", "time"}], "]"}], " ", "-", " ", 
+             RowBox[{"populations", "[", 
+              RowBox[{"original", ",", " ", "time"}], "]"}]}], "]"}]}], "}"}],
+          ",", "\n", "      ", 
+         RowBox[{"{", 
+          RowBox[{"time", ",", " ", "comparisonTimes"}], "}"}]}], "\n", 
+        "    ", "]"}]}], ";", "\n", "\n", "    ", 
+      RowBox[{"(*", " ", 
+       RowBox[{
+       "Fit", " ", "a", " ", "straight", " ", "line", " ", "to", " ", "the", " ",
+         "log", " ", "separation", " ", "in", " ", "the", " ", "selected", " ", 
+        RowBox[{"window", "."}]}], " ", "*)"}], "\n", "    ", 
+      RowBox[{"positiveData", " ", "=", " ", 
+       RowBox[{"Select", "[", 
+        RowBox[{"separationData", ",", " ", 
+         RowBox[{
+          RowBox[{
+           RowBox[{"#", "[", 
+            RowBox[{"[", "2", "]"}], "]"}], " ", ">", " ", "0"}], " ", 
+          "&"}]}], "]"}]}], ";", "\n", "    ", 
+      RowBox[{"fitData", " ", "=", " ", 
+       RowBox[{
+        RowBox[{"(", 
+         RowBox[{
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"#", "[", 
+             RowBox[{"[", "1", "]"}], "]"}], ",", " ", 
+            RowBox[{"Log", "[", 
+             RowBox[{"#", "[", 
+              RowBox[{"[", "2", "]"}], "]"}], "]"}]}], "}"}], " ", "&"}], 
+         ")"}], " ", "/@", "\n", "      ", 
+        RowBox[{"Select", "[", 
+         RowBox[{"positiveData", ",", " ", 
+          RowBox[{
+           RowBox[{"fitStart", " ", "<=", " ", 
+            RowBox[{"#", "[", 
+             RowBox[{"[", "1", "]"}], "]"}], " ", "<=", " ", "fitEnd"}], " ", 
+           "&"}]}], "]"}]}]}], ";", "\n", "\n", "    ", 
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"Length", "[", "fitData", "]"}], " ", "<", " ", "3"}], ",", 
+        "\n", "      ", 
+        RowBox[{"Return", "[", 
+         RowBox[{"Style", "[", 
+          
+          RowBox[{"\"\<Too few valid points in the fitting interval.\>\"", ",",
+            " ", "Red"}], "]"}], "]"}]}], "\n", "    ", "]"}], ";", "\n", 
+      "\n", "    ", 
+      RowBox[{"fit", " ", "=", " ", 
+       RowBox[{"LinearModelFit", "[", 
+        RowBox[{"fitData", ",", " ", "fitTime", ",", " ", "fitTime"}], 
+        "]"}]}], ";", "\n", "    ", 
+      RowBox[{"slope", " ", "=", " ", 
+       RowBox[{"Coefficient", "[", 
+        RowBox[{
+         RowBox[{"Normal", "[", "fit", "]"}], ",", " ", "fitTime"}], "]"}]}], 
+      ";", "\n", "\n", "    ", 
+      RowBox[{"separationPlot", " ", "=", " ", 
+       RowBox[{"Show", "[", "\n", "      ", 
+        RowBox[{
+         RowBox[{"ListLogPlot", "[", "\n", "        ", 
+          RowBox[{"positiveData", ",", "\n", "        ", 
+           RowBox[{"Joined", " ", "->", " ", "True"}], ",", " ", 
+           RowBox[{"PlotStyle", " ", "->", " ", 
+            RowBox[{"Directive", "[", 
+             RowBox[{"Purple", ",", " ", "Thick"}], "]"}]}], ",", "\n", 
+           "        ", 
+           RowBox[{"Frame", " ", "->", " ", "True"}], ",", " ", 
+           RowBox[{"Axes", " ", "->", " ", "False"}], ",", "\n", "        ", 
+           RowBox[{"FrameLabel", " ", "->", " ", 
+            RowBox[{"{", "\n", "          ", 
+             RowBox[{
+              RowBox[{"Style", "[", 
+               
+               RowBox[{"\"\<Time since perturbation, \[Tau]\>\"", ",", " ", 
+                "26", ",", " ", "Bold"}], "]"}], ",", "\n", "          ", 
+              RowBox[{"Style", "[", 
+               
+               RowBox[{"\"\<Distance between trajectories\>\"", ",", " ", 
+                "26", ",", " ", "Bold"}], "]"}]}], "\n", "        ", "}"}]}], 
+           ",", "\n", "        ", 
+           RowBox[{"FrameTicksStyle", " ", "->", " ", 
+            RowBox[{"Directive", "[", 
+             RowBox[{"Black", ",", " ", "22"}], "]"}]}], ",", "\n", 
+           "        ", 
+           RowBox[{"FrameStyle", " ", "->", " ", 
+            RowBox[{"Directive", "[", 
+             RowBox[{"Black", ",", " ", 
+              RowBox[{"AbsoluteThickness", "[", "1.5", "]"}]}], "]"}]}], ",", 
+           "\n", "        ", 
+           RowBox[{"GridLines", " ", "->", " ", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{"fitStart", ",", " ", "fitEnd"}], "}"}], ",", " ", 
+              "None"}], "}"}]}], ",", "\n", "        ", 
+           RowBox[{"GridLinesStyle", " ", "->", " ", 
+            RowBox[{"Directive", "[", 
+             RowBox[{"Gray", ",", " ", "Dashed"}], "]"}]}], ",", "\n", 
+           "        ", 
+           RowBox[{"PlotRange", " ", "->", " ", "All"}], ",", " ", 
+           RowBox[{"ImageSize", " ", "->", " ", "800"}]}], "\n", "      ", 
+          "]"}], ",", "\n", "      ", 
+         RowBox[{"LogPlot", "[", "\n", "        ", 
+          RowBox[{
+           RowBox[{"Evaluate", "[", 
+            RowBox[{"Exp", "[", 
+             RowBox[{"fit", "[", "fitTime", "]"}], "]"}], "]"}], ",", " ", 
+           RowBox[{"{", 
+            RowBox[{"fitTime", ",", " ", "fitStart", ",", " ", "fitEnd"}], 
+            "}"}], ",", "\n", "        ", 
+           RowBox[{"PlotStyle", " ", "->", " ", 
+            RowBox[{"Directive", "[", 
+             RowBox[{"Black", ",", " ", "Thick", ",", " ", "Dashed"}], 
+             "]"}]}]}], "\n", "      ", "]"}]}], "\n", "    ", "]"}]}], ";", 
+      "\n", "\n", "    ", 
+      RowBox[{"Column", "[", 
+       RowBox[{
+        RowBox[{"{", "\n", "      ", 
+         RowBox[{"separationPlot", ",", "\n", "      ", 
+          RowBox[{"Grid", "[", 
+           RowBox[{
+            RowBox[{"{", "\n", "        ", 
+             RowBox[{
+              RowBox[{"{", 
+               RowBox[{"\"\<Fitted slope\>\"", ",", " ", 
+                RowBox[{"NumberForm", "[", 
+                 RowBox[{"slope", ",", " ", 
+                  RowBox[{"{", 
+                   RowBox[{"10", ",", " ", "6"}], "}"}]}], "]"}]}], "}"}], ",",
+               "\n", "        ", 
+              RowBox[{"{", 
+               RowBox[{
+                RowBox[{"Style", "[", 
+                 RowBox[{
+                  RowBox[{"Superscript", "[", 
+                   RowBox[{"\"\<R\>\"", ",", " ", "2"}], "]"}], ",", " ", 
+                  "Italic"}], "]"}], ",", " ", 
+                RowBox[{"NumberForm", "[", 
+                 RowBox[{
+                  RowBox[{"fit", "[", "\"\<RSquared\>\"", "]"}], ",", " ", 
+                  RowBox[{"{", 
+                   RowBox[{"8", ",", " ", "5"}], "}"}]}], "]"}]}], "}"}]}], 
+             "\n", "      ", "}"}], ",", " ", 
+            RowBox[{"Frame", " ", "->", " ", "All"}], ",", " ", 
+            RowBox[{"Alignment", " ", "->", " ", "Left"}], ",", " ", 
+            RowBox[{"BaseStyle", " ", "->", " ", 
+             RowBox[{"{", 
+              RowBox[{"FontSize", " ", "->", " ", "14"}], "}"}]}]}], "]"}]}], 
+         "\n", "    ", "}"}], ",", " ", 
+        RowBox[{"Spacings", " ", "->", " ", "1.2"}]}], "]"}]}]}], "\n", "  ", 
+    "]"}], ",", "\n", "\n", "  ", 
+   RowBox[{"(*", " ", 
+    RowBox[{"Ladybird", " ", 
+     RowBox[{"parameters", "."}]}], " ", "*)"}], "\n", "  ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "eta", ",", " ", "0.4", ",", 
+       " ", "\"\<\[Eta]: feeding half-saturation\>\""}], "}"}], ",", " ", 
+     "0.01", ",", " ", "3.", ",", "\n", "    ", 
+     RowBox[{"Appearance", " ", "->", " ", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "\n", "  ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"mu", ",", " ", "0.3", ",", " ", "\"\<\[Mu]: recruitment\>\""}],
+       "}"}], ",", " ", "0.005", ",", " ", "2.", ",", "\n", "    ", 
+     RowBox[{"Appearance", " ", "->", " ", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "\n", "  ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"nu", ",", " ", "0.096", ",", " ", "\"\<\[Nu]: mortality\>\""}],
+       "}"}], ",", " ", "0.001", ",", " ", "0.5", ",", "\n", "    ", 
+     RowBox[{"Appearance", " ", "->", " ", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "\n", "\n", "  ", "Delimiter", ",", "\n", "\n", "  ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "settlingTime", ",", " ", "1000.", ",", 
+       " ", "\"\<Settling duration\>\""}], "}"}], ",", " ", "100.", ",", " ", 
+     "5000.", ",", " ", "100.", ",", "\n", "    ", 
+     RowBox[{"Appearance", " ", "->", " ", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "\n", "  ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "comparisonTime", ",", " ", "1500.", ",", 
+       " ", "\"\<Duration after perturbation\>\""}], "}"}], ",", " ", "100.", 
+     ",", " ", "5000.", ",", " ", "100.", ",", "\n", "    ", 
+     RowBox[{"Appearance", " ", "->", " ", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "\n", "  ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"distancePower", ",", " ", 
+       RowBox[{"-", "6."}], ",", " ", "\"\<Log10 perturbation distance\>\""}],
+       "}"}], ",", " ", 
+     RowBox[{"-", "8."}], ",", " ", 
+     RowBox[{"-", "2."}], ",", " ", "0.25", ",", "\n", "    ", 
+     RowBox[{"Appearance", " ", "->", " ", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "\n", "\n", "  ", "Delimiter", ",", "\n", "\n", "  ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "fitStartFraction", ",", " ", "0.05", ",", 
+       " ", "\"\<Fit start: fraction of duration\>\""}], "}"}], ",", " ", 
+     "0.", ",", " ", "0.95", ",", " ", "0.01", ",", "\n", "    ", 
+     RowBox[{"Appearance", " ", "->", " ", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "\n", "  ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "fitEndFraction", ",", " ", "0.44", ",", 
+       " ", "\"\<Fit end: fraction of duration\>\""}], "}"}], ",", " ", 
+     "0.01", ",", " ", "1.", ",", " ", "0.01", ",", "\n", "    ", 
+     RowBox[{"Appearance", " ", "->", " ", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "\n", "\n", "  ", 
+   RowBox[{"ControlPlacement", " ", "->", " ", "Left"}], ",", "\n", "  ", 
+   RowBox[{"ContinuousAction", " ", "->", " ", "False"}], ",", "\n", "  ", 
+   RowBox[{"SynchronousUpdating", " ", "->", " ", "False"}]}], "\n", 
+  "]"}]], "Code",
+ CellChangeTimes->{4.005724721841091*^9, 4.0057248334350014`*^9},
+ CellLabel->
+  "In[333]:=",ExpressionUUID->"5dfa2e91-975b-0247-b9c8-bd8e53965bc3"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`comparisonTime$$ = 
+    1000., $CellContext`distancePower$$ = -6., $CellContext`eta$$ = 
+    0.4, $CellContext`fitEndFraction$$ = 
+    0.66, $CellContext`fitStartFraction$$ = 0.05, $CellContext`mu$$ = 
+    0.3, $CellContext`nu$$ = 0.096, $CellContext`settlingTime$$ = 1000., 
+    Typeset`show$$ = True, Typeset`bookmarkList$$ = {}, 
+    Typeset`bookmarkMode$$ = "Menu", Typeset`animator$$, Typeset`animvar$$ = 
+    1, Typeset`name$$ = "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`eta$$], 0.4, "\[Eta]: feeding half-saturation"}, 
+      0.01, 3., ControlType -> Manipulator}, {{
+       Hold[$CellContext`mu$$], 0.3, "\[Mu]: recruitment"}, 0.005, 2., 
+      ControlType -> Manipulator}, {{
+       Hold[$CellContext`nu$$], 0.096, "\[Nu]: mortality"}, 0.001, 0.5, 
+      ControlType -> Manipulator}, {{
+       Hold[$CellContext`settlingTime$$], 1000., "Settling duration"}, 100., 
+      5000., 100., ControlType -> Manipulator}, {{
+       Hold[$CellContext`comparisonTime$$], 1500., 
+       "Duration after perturbation"}, 100., 5000., 100., ControlType -> 
+      Manipulator}, {{
+       Hold[$CellContext`distancePower$$], -6., 
+       "Log10 perturbation distance"}, -8., -2., 0.25, ControlType -> 
+      Manipulator}, {{
+       Hold[$CellContext`fitStartFraction$$], 0.05, 
+       "Fit start: fraction of duration"}, 0., 0.95, 0.01, ControlType -> 
+      Manipulator}, {{
+       Hold[$CellContext`fitEndFraction$$], 0.44, 
+       "Fit end: fraction of duration"}, 0.01, 1., 0.01, ControlType -> 
+      Manipulator}}, Typeset`size$$ = {
+    560., {191.15600653080543`, 195.16836013052887`}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = True, 
+    Typeset`keyframeActionsQ$$ = False, Typeset`keyframeList$$ = {}}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`comparisonTime$$ = 
+        1500., $CellContext`distancePower$$ = -6., $CellContext`eta$$ = 
+        0.4, $CellContext`fitEndFraction$$ = 
+        0.44, $CellContext`fitStartFraction$$ = 0.05, $CellContext`mu$$ = 
+        0.3, $CellContext`nu$$ = 0.096, $CellContext`settlingTime$$ = 1000.}, 
+      "ControllerVariables" :> {}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$, Typeset`keyframeActionsQ$$, 
+        Typeset`keyframeList$$}, "Body" :> 
+      Module[{$CellContext`beta$ = 0.5, $CellContext`eps$ = 
+         1.3, $CellContext`delta$ = 0.4, $CellContext`x0$ = 
+         0.8, $CellContext`y0$ = 0.2, $CellContext`z0$ = 
+         0.1, $CellContext`x$, $CellContext`y$, $CellContext`z$, \
+$CellContext`u$, $CellContext`v$, $CellContext`w$, $CellContext`tau$, \
+$CellContext`fitTime$, $CellContext`logRHS$, $CellContext`solve$, \
+$CellContext`populations$, $CellContext`settledSolution$, \
+$CellContext`settledState$, $CellContext`perturbationDistance$, \
+$CellContext`perturbedState$, $CellContext`original$, $CellContext`nearby$, \
+$CellContext`comparisonTimes$, $CellContext`separationData$, \
+$CellContext`positiveData$, $CellContext`fitStart$, $CellContext`fitEnd$, \
+$CellContext`fitData$, $CellContext`fit$, $CellContext`slope$, \
+$CellContext`separationPlot$}, $CellContext`fitStart$ = \
+$CellContext`fitStartFraction$$ $CellContext`comparisonTime$$; \
+$CellContext`fitEnd$ = $CellContext`fitEndFraction$$ \
+$CellContext`comparisonTime$$; 
+        If[$CellContext`fitEnd$ <= $CellContext`fitStart$, 
+          Return[
+           Style["The fit end must be later than the fit start.", Red]]]; 
+        If[Min[$CellContext`x0$, $CellContext`y0$, $CellContext`z0$] <= 0, 
+          Return[
+           Style[
+           "Set all three initial populations above zero.", 
+            Red]]]; $CellContext`logRHS$ = ReplaceAll[
+           MapThread[Cancel[#/#2]& , {
+             $CellContext`stage3RHS[$CellContext`x$, $CellContext`y$, \
+$CellContext`z$, $CellContext`beta$, $CellContext`eps$, $CellContext`delta$, \
+$CellContext`eta$$, $CellContext`mu$$, $CellContext`nu$$], {$CellContext`x$, \
+$CellContext`y$, $CellContext`z$}}], {$CellContext`x$ -> Exp[
+              $CellContext`u$[$CellContext`tau$]], $CellContext`y$ -> Exp[
+              $CellContext`v$[$CellContext`tau$]], $CellContext`z$ -> Exp[
+              $CellContext`w$[$CellContext`tau$]]}]; $CellContext`solve$[
+           Pattern[$CellContext`initial$, 
+            Blank[]], 
+           Pattern[$CellContext`duration$, 
+            Blank[]]] := 
+         Module[{$CellContext`solution$}, $CellContext`solution$ = 
+            NDSolveValue[
+              Join[
+               Thread[{
+                  Derivative[1][$CellContext`u$][$CellContext`tau$], 
+                  Derivative[1][$CellContext`v$][$CellContext`tau$], 
+                  Derivative[
+                  1][$CellContext`w$][$CellContext`tau$]} == \
+$CellContext`logRHS$], 
+               Thread[{
+                  $CellContext`u$[0], 
+                  $CellContext`v$[0], 
+                  $CellContext`w$[0]} == 
+                Log[$CellContext`initial$]]], {$CellContext`u$, \
+$CellContext`v$, $CellContext`w$}, {$CellContext`tau$, 
+               0, $CellContext`duration$}, MaxSteps -> Infinity, MaxStepSize -> 
+              0.5, AccuracyGoal -> 12, PrecisionGoal -> 10]; If[
+             And[
+              MatchQ[$CellContext`solution$, {
+                Blank[InterpolatingFunction], 
+                Blank[InterpolatingFunction], 
+                Blank[InterpolatingFunction]}], 
+              AllTrue[$CellContext`solution$, Part[
+                 #["Domain"], 1, 
+                 2] >= $CellContext`duration$& ]], $CellContext`solution$, \
+$Failed]]; $CellContext`populations$[
+           Pattern[$CellContext`solution, 
+            Blank[]], 
+           Pattern[$CellContext`time, 
+            Blank[]]] := Exp[
+           
+           Map[#[$CellContext`time]& , $CellContext`solution]]; \
+$CellContext`settledSolution$ = $CellContext`solve$[{$CellContext`x0$, \
+$CellContext`y0$, $CellContext`z0$}, $CellContext`settlingTime$$]; 
+        If[$CellContext`settledSolution$ === $Failed, 
+          Return[
+           Style[
+           "The settling simulation ended early.", 
+            Red]]]; $CellContext`settledState$ = \
+$CellContext`populations$[$CellContext`settledSolution$, \
+$CellContext`settlingTime$$]; If[
+          Or[
+           Not[
+            VectorQ[$CellContext`settledState$, NumberQ]], 
+           Min[$CellContext`settledState$] <= 0], 
+          Return[
+           Style[
+           "A settled population became too small numerically.", 
+            Red]]]; $CellContext`perturbationDistance$ = 
+         10.^$CellContext`distancePower$$; $CellContext`perturbedState$ = \
+$CellContext`settledState$ + $CellContext`perturbationDistance$ 
+           Normalize[{1., 1., 
+             1.}]; $CellContext`original$ = \
+$CellContext`solve$[$CellContext`settledState$, \
+$CellContext`comparisonTime$$]; $CellContext`nearby$ = \
+$CellContext`solve$[$CellContext`perturbedState$, \
+$CellContext`comparisonTime$$]; If[
+          
+          Or[$CellContext`original$ === $Failed, $CellContext`nearby$ === \
+$Failed], 
+          Return[
+           Style[
+           "A comparison trajectory ended early.", 
+            Red]]]; $CellContext`comparisonTimes$ = Subdivide[0., 
+           N[$CellContext`comparisonTime$$], 
+           3000]; $CellContext`separationData$ = Table[{$CellContext`time, 
+            
+            Norm[$CellContext`populations$[$CellContext`nearby$, \
+$CellContext`time] - $CellContext`populations$[$CellContext`original$, \
+$CellContext`time]]}, {$CellContext`time, $CellContext`comparisonTimes$}]; \
+$CellContext`positiveData$ = 
+         Select[$CellContext`separationData$, Part[#, 2] > 
+           0& ]; $CellContext`fitData$ = Map[{
+            Part[#, 1], 
+            Log[
+             Part[#, 2]]}& , 
+           
+           Select[$CellContext`positiveData$, $CellContext`fitStart$ <= 
+            Part[#, 1] <= $CellContext`fitEnd$& ]]; 
+        If[Length[$CellContext`fitData$] < 3, 
+          Return[
+           Style[
+           "Too few valid points in the fitting interval.", 
+            Red]]]; $CellContext`fit$ = 
+         LinearModelFit[$CellContext`fitData$, $CellContext`fitTime$, \
+$CellContext`fitTime$]; $CellContext`slope$ = Coefficient[
+           
+           Normal[$CellContext`fit$], $CellContext`fitTime$]; \
+$CellContext`separationPlot$ = Show[
+           
+           ListLogPlot[$CellContext`positiveData$, Joined -> True, PlotStyle -> 
+            Directive[Purple, Thick], Frame -> True, Axes -> False, 
+            FrameLabel -> {
+              Style["Time since perturbation, \[Tau]", 26, Bold], 
+              Style["Distance between trajectories", 26, Bold]}, 
+            FrameTicksStyle -> Directive[Black, 22], FrameStyle -> 
+            Directive[Black, 
+              AbsoluteThickness[1.5]], 
+            GridLines -> {{$CellContext`fitStart$, $CellContext`fitEnd$}, 
+              None}, GridLinesStyle -> Directive[Gray, Dashed], PlotRange -> 
+            All, ImageSize -> 800], 
+           LogPlot[
+            Evaluate[
+             Exp[
+              $CellContext`fit$[$CellContext`fitTime$]]], \
+{$CellContext`fitTime$, $CellContext`fitStart$, $CellContext`fitEnd$}, 
+            PlotStyle -> Directive[Black, Thick, Dashed]]]; 
+        Column[{$CellContext`separationPlot$, 
+           Grid[{{"Fitted slope", 
+              NumberForm[$CellContext`slope$, {10, 6}]}, {
+              Style[
+               Superscript["R", 2], Italic], 
+              NumberForm[
+               $CellContext`fit$["RSquared"], {8, 5}]}}, Frame -> All, 
+            Alignment -> Left, BaseStyle -> {FontSize -> 14}]}, Spacings -> 
+          1.2]], "Specifications" :> {{{$CellContext`eta$$, 0.4, 
+          "\[Eta]: feeding half-saturation"}, 0.01, 3., Appearance -> 
+         "Labeled"}, {{$CellContext`mu$$, 0.3, "\[Mu]: recruitment"}, 0.005, 
+         2., Appearance -> 
+         "Labeled"}, {{$CellContext`nu$$, 0.096, "\[Nu]: mortality"}, 0.001, 
+         0.5, Appearance -> "Labeled"}, 
+        Delimiter, {{$CellContext`settlingTime$$, 1000., "Settling duration"},
+          100., 5000., 100., Appearance -> 
+         "Labeled"}, {{$CellContext`comparisonTime$$, 1500., 
+          "Duration after perturbation"}, 100., 5000., 100., Appearance -> 
+         "Labeled"}, {{$CellContext`distancePower$$, -6., 
+          "Log10 perturbation distance"}, -8., -2., 0.25, Appearance -> 
+         "Labeled"}, 
+        Delimiter, {{$CellContext`fitStartFraction$$, 0.05, 
+          "Fit start: fraction of duration"}, 0., 0.95, 0.01, Appearance -> 
+         "Labeled"}, {{$CellContext`fitEndFraction$$, 0.44, 
+          "Fit end: fraction of duration"}, 0.01, 1., 0.01, Appearance -> 
+         "Labeled"}}, 
+      "Options" :> {
+       ControlPlacement -> Left, ContinuousAction -> False, 
+        SynchronousUpdating -> False}, "DefaultOptions" :> {}],
+     ImageSizeCache->{
+      847.45598828125, {210.25359442143042`, 214.26594802115386`}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellChangeTimes->{4.0057247228351116`*^9, 4.0057248358015995`*^9},
+ CellLabel->
+  "Out[333]=",ExpressionUUID->"f4be8c55-a5c0-4947-950c-8011ae00b1ae"]
+}, Open  ]]
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["\<\
+Finally we can map the stability of the positive coexistence equilibrium for \
+the ranges of ladybird parameters that we have identified as plausible in the \
+stability map below. This doesn\[CloseCurlyQuote]t run any simulations but \
+rather calculates the eigenvalues of the fixed point using our earlier \
+functions.\
+\>", "Subsubsection",
+ CellChangeTimes->{{4.0057256261537*^9, 
+  4.0057257576990414`*^9}},ExpressionUUID->"079f5522-af59-f54c-a570-\
+db95d138cee5"],
+
+Cell[CellGroupData[{
+
+Cell[BoxData[
+ RowBox[{"Manipulate", "[", "\n", "  ", 
+  RowBox[{
+   RowBox[{"Module", "[", "\n", "    ", 
+    RowBox[{
+     RowBox[{"{", "\n", "      ", 
+      RowBox[{
+       RowBox[{"beta", " ", "=", " ", 
+        RowBox[{"1", "/", "2"}]}], ",", " ", 
+       RowBox[{"eps", " ", "=", " ", 
+        RowBox[{"13", "/", "10"}]}], ",", " ", 
+       RowBox[{"delta", " ", "=", " ", 
+        RowBox[{"2", "/", "5"}]}], ",", "\n", "      ", 
+       RowBox[{"resolution", " ", "=", " ", "60"}], ",", " ", 
+       RowBox[{"stabilityTolerance", " ", "=", " ", 
+        RowBox[{"10", "^", 
+         RowBox[{"-", "9"}]}]}], ",", "\n", "      ", "x", ",", " ", "y", ",",
+        " ", "z", ",", " ", "eta", ",", " ", "mu", ",", " ", 
+       "symbolicJacobian", ",", " ", "classify", ",", "\n", "      ", 
+       "etaEdges", ",", " ", "muEdges", ",", " ", "etaCentres", ",", " ", 
+       "muCentres", ",", " ", "classes", ",", " ", "rectangles", ",", " ", 
+       "map", ",", "\n", "      ", 
+       RowBox[{"colours", " ", "=", " ", 
+        RowBox[{"{", 
+         RowBox[{"LightGray", ",", " ", "Orange", ",", " ", 
+          RowBox[{"Darker", "[", 
+           RowBox[{"Green", ",", " ", "0.2"}], "]"}]}], "}"}]}]}], "\n", 
+      "    ", "}"}], ",", "\n", "\n", "    ", 
+     RowBox[{
+      RowBox[{"If", "[", 
+       RowBox[{
+        RowBox[{
+         RowBox[{"etaMax", " ", "<=", " ", "etaMin"}], " ", "||", " ", 
+         RowBox[{"muMax", " ", "<=", " ", "muMin"}]}], ",", "\n", "      ", 
+        RowBox[{"Return", "[", 
+         RowBox[{"Style", "[", 
+          
+          RowBox[{"\"\<Each maximum must exceed its minimum.\>\"", ",", " ", 
+           "Red"}], "]"}], "]"}]}], "\n", "    ", "]"}], ";", "\n", "\n", 
+      "    ", 
+      RowBox[{"(*", " ", 
+       RowBox[{
+        RowBox[{"Differentiate", " ", "once", " ", "per", " ", "map"}], ",", 
+        " ", 
+        RowBox[{
+        "then", " ", "substitute", " ", "at", " ", "each", " ", "fixed", " ", 
+         RowBox[{"point", "."}]}]}], " ", "*)"}], "\n", "    ", 
+      RowBox[{"symbolicJacobian", " ", "=", " ", 
+       RowBox[{"stage3Jacobian", "[", "\n", "      ", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"x", ",", " ", "y", ",", " ", "z"}], "}"}], ",", " ", 
+         RowBox[{"{", 
+          RowBox[{
+          "beta", ",", " ", "eps", ",", " ", "delta", ",", " ", "eta", ",", 
+           " ", "mu", ",", " ", "mortality"}], "}"}]}], "\n", "    ", "]"}]}],
+       ";", "\n", "\n", "    ", 
+      RowBox[{
+       RowBox[{"classify", "[", 
+        RowBox[{"feeding_", ",", " ", "recruitment_"}], "]"}], " ", ":=", " ", 
+       RowBox[{"Module", "[", "\n", "      ", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{"points", ",", " ", "jacobianAtParameters"}], "}"}], ",", 
+         "\n", "\n", "      ", 
+         RowBox[{"(*", " ", 
+          RowBox[{
+          "Positive", " ", "ladybird", " ", "abundance", " ", "requires", " ",
+            "recruitment", " ", "above", " ", 
+           RowBox[{"mortality", "."}]}], " ", "*)"}], "\n", "      ", 
+         RowBox[{
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"recruitment", " ", "<=", " ", "mortality"}], ",", " ", 
+            RowBox[{"Return", "[", "0", "]"}]}], "]"}], ";", "\n", "\n", 
+          "      ", 
+          RowBox[{"points", " ", "=", " ", 
+           RowBox[{"Lookup", "[", "\n", "        ", 
+            RowBox[{
+             RowBox[{"stage3FixedPoints", "[", 
+              RowBox[{
+              "beta", ",", " ", "eps", ",", " ", "delta", ",", " ", "feeding",
+                ",", " ", "recruitment", ",", " ", "mortality"}], "]"}], ",", 
+             "\n", "        ", 
+             RowBox[{"{", 
+              RowBox[{"\"\<E+\>\"", ",", " ", "\"\<E-\>\""}], "}"}]}], "\n", 
+            "      ", "]"}]}], ";", "\n", "\n", "      ", 
+          RowBox[{"points", " ", "=", " ", 
+           RowBox[{"Select", "[", "\n", "        ", 
+            RowBox[{
+             RowBox[{"N", "[", "points", "]"}], ",", "\n", "        ", 
+             RowBox[{
+              RowBox[{
+               RowBox[{"VectorQ", "[", 
+                RowBox[{"#", ",", " ", 
+                 RowBox[{
+                  RowBox[{"(", 
+                   RowBox[{
+                    RowBox[{"NumberQ", "[", "#", "]"}], " ", "&&", " ", 
+                    RowBox[{
+                    RowBox[{"Im", "[", "#", "]"}], " ", "==", " ", "0"}]}], 
+                   ")"}], " ", "&"}]}], "]"}], " ", "&&", "\n", "          ", 
+               RowBox[{
+                RowBox[{"Min", "[", 
+                 RowBox[{"Re", "[", "#", "]"}], "]"}], " ", ">", " ", "0"}]}],
+               " ", "&"}]}], "\n", "      ", "]"}]}], ";", "\n", "\n", 
+          "      ", 
+          RowBox[{"If", "[", 
+           RowBox[{
+            RowBox[{"points", " ", "===", " ", 
+             RowBox[{"{", "}"}]}], ",", " ", 
+            RowBox[{"Return", "[", "0", "]"}]}], "]"}], ";", "\n", "\n", 
+          "      ", 
+          RowBox[{"jacobianAtParameters", " ", "=", " ", 
+           RowBox[{"symbolicJacobian", " ", "/.", "\n", "        ", 
+            RowBox[{"{", 
+             RowBox[{
+              RowBox[{"eta", " ", "->", " ", "feeding"}], ",", " ", 
+              RowBox[{"mu", " ", "->", " ", "recruitment"}]}], "}"}]}]}], ";",
+           "\n", "\n", "      ", 
+          RowBox[{"(*", " ", 
+           RowBox[{
+           "Class", " ", "2", " ", "applies", " ", "if", " ", "either", " ", 
+            "positive", " ", "branch", " ", "is", " ", "locally", " ", 
+            RowBox[{"stable", "."}]}], " ", "*)"}], "\n", "      ", 
+          RowBox[{"If", "[", "\n", "        ", 
+           RowBox[{
+            RowBox[{"AnyTrue", "[", 
+             RowBox[{"points", ",", "\n", "          ", 
+              RowBox[{"Function", "[", 
+               RowBox[{"point", ",", "\n", "            ", 
+                RowBox[{
+                 RowBox[{"Max", "[", 
+                  RowBox[{"Re", "[", 
+                   RowBox[{"Eigenvalues", "[", "\n", "              ", 
+                    RowBox[{"N", "[", 
+                    RowBox[{"jacobianAtParameters", " ", "/.", " ", 
+                    RowBox[{"Thread", "[", 
+                    RowBox[{
+                    RowBox[{"{", 
+                    RowBox[{"x", ",", " ", "y", ",", " ", "z"}], "}"}], " ", "->",
+                     " ", "point"}], "]"}]}], "]"}], "\n", "            ", 
+                    "]"}], "]"}], "]"}], " ", "<", " ", 
+                 RowBox[{"-", "stabilityTolerance"}]}]}], "\n", "          ", 
+               "]"}]}], "\n", "        ", "]"}], ",", "\n", "        ", "2", ",",
+             "\n", "        ", "1"}], "\n", "      ", "]"}]}]}], "\n", "    ",
+         "]"}]}], ";", "\n", "\n", "    ", 
+      RowBox[{"(*", " ", 
+       RowBox[{
+       "Evaluate", " ", "at", " ", "cell", " ", "centres", " ", "and", " ", 
+        "draw", " ", "the", " ", "corresponding", " ", 
+        RowBox[{"rectangles", "."}]}], " ", "*)"}], "\n", "    ", 
+      RowBox[{"etaEdges", " ", "=", " ", 
+       RowBox[{"Subdivide", "[", 
+        RowBox[{"etaMin", ",", " ", "etaMax", ",", " ", "resolution"}], 
+        "]"}]}], ";", "\n", "    ", 
+      RowBox[{"muEdges", " ", "=", " ", 
+       RowBox[{"Subdivide", "[", 
+        RowBox[{"muMin", ",", " ", "muMax", ",", " ", "resolution"}], "]"}]}],
+       ";", "\n", "\n", "    ", 
+      RowBox[{"etaCentres", " ", "=", " ", 
+       RowBox[{"Mean", " ", "/@", " ", 
+        RowBox[{"Partition", "[", 
+         RowBox[{"etaEdges", ",", " ", "2", ",", " ", "1"}], "]"}]}]}], ";", 
+      "\n", "    ", 
+      RowBox[{"muCentres", " ", "=", " ", 
+       RowBox[{"Mean", " ", "/@", " ", 
+        RowBox[{"Partition", "[", 
+         RowBox[{"muEdges", ",", " ", "2", ",", " ", "1"}], "]"}]}]}], ";", 
+      "\n", "\n", "    ", 
+      RowBox[{"classes", " ", "=", " ", 
+       RowBox[{"Table", "[", "\n", "      ", 
+        RowBox[{
+         RowBox[{"classify", "[", 
+          RowBox[{
+           RowBox[{"etaCentres", "[", 
+            RowBox[{"[", "i", "]"}], "]"}], ",", " ", 
+           RowBox[{"muCentres", "[", 
+            RowBox[{"[", "j", "]"}], "]"}]}], "]"}], ",", "\n", "      ", 
+         RowBox[{"{", 
+          RowBox[{"j", ",", " ", "resolution"}], "}"}], ",", " ", 
+         RowBox[{"{", 
+          RowBox[{"i", ",", " ", "resolution"}], "}"}]}], "\n", "    ", 
+        "]"}]}], ";", "\n", "\n", "    ", 
+      RowBox[{"rectangles", " ", "=", " ", 
+       RowBox[{"Table", "[", "\n", "      ", 
+        RowBox[{
+         RowBox[{"{", "\n", "        ", 
+          RowBox[{
+           RowBox[{"colours", "[", 
+            RowBox[{"[", 
+             RowBox[{"1", " ", "+", " ", 
+              RowBox[{"classes", "[", 
+               RowBox[{"[", 
+                RowBox[{"j", ",", " ", "i"}], "]"}], "]"}]}], "]"}], "]"}], ",",
+            "\n", "        ", 
+           RowBox[{"Rectangle", "[", "\n", "          ", 
+            RowBox[{
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"etaEdges", "[", 
+                RowBox[{"[", "i", "]"}], "]"}], ",", " ", 
+               RowBox[{"muEdges", "[", 
+                RowBox[{"[", "j", "]"}], "]"}]}], "}"}], ",", "\n", 
+             "          ", 
+             RowBox[{"{", 
+              RowBox[{
+               RowBox[{"etaEdges", "[", 
+                RowBox[{"[", 
+                 RowBox[{"i", " ", "+", " ", "1"}], "]"}], "]"}], ",", " ", 
+               RowBox[{"muEdges", "[", 
+                RowBox[{"[", 
+                 RowBox[{"j", " ", "+", " ", "1"}], "]"}], "]"}]}], "}"}]}], 
+            "\n", "        ", "]"}]}], "\n", "      ", "}"}], ",", "\n", 
+         "      ", 
+         RowBox[{"{", 
+          RowBox[{"j", ",", " ", "resolution"}], "}"}], ",", " ", 
+         RowBox[{"{", 
+          RowBox[{"i", ",", " ", "resolution"}], "}"}]}], "\n", "    ", 
+        "]"}]}], ";", "\n", "\n", "    ", 
+      RowBox[{"map", " ", "=", " ", 
+       RowBox[{"Graphics", "[", "\n", "      ", 
+        RowBox[{
+         RowBox[{"{", 
+          RowBox[{
+           RowBox[{"EdgeForm", "[", "None", "]"}], ",", " ", "rectangles"}], 
+          "}"}], ",", "\n", "      ", 
+         RowBox[{"Frame", " ", "->", " ", "True"}], ",", " ", 
+         RowBox[{"Axes", " ", "->", " ", "False"}], ",", "\n", "      ", 
+         RowBox[{"FrameLabel", " ", "->", " ", 
+          RowBox[{"{", "\n", "        ", 
+           RowBox[{
+            RowBox[{"Style", "[", 
+             
+             RowBox[{"\"\<Ladybird feeding half-saturation, \[Eta]\>\"", ",", 
+              " ", "26", ",", " ", "Bold"}], "]"}], ",", "\n", "        ", 
+            RowBox[{"Style", "[", 
+             
+             RowBox[{"\"\<Ladybird recruitment, \[Mu]\>\"", ",", " ", "26", ",",
+               " ", "Bold"}], "]"}]}], "\n", "      ", "}"}]}], ",", "\n", 
+         "      ", 
+         RowBox[{"FrameTicksStyle", " ", "->", " ", 
+          RowBox[{"Directive", "[", 
+           RowBox[{"Black", ",", " ", "22"}], "]"}]}], ",", "\n", "      ", 
+         RowBox[{"FrameStyle", " ", "->", " ", 
+          RowBox[{"Directive", "[", 
+           RowBox[{"Black", ",", " ", 
+            RowBox[{"AbsoluteThickness", "[", "1.5", "]"}]}], "]"}]}], ",", 
+         "\n", "      ", 
+         RowBox[{"PlotRange", " ", "->", " ", 
+          RowBox[{"{", 
+           RowBox[{
+            RowBox[{"{", 
+             RowBox[{"etaMin", ",", " ", "etaMax"}], "}"}], ",", " ", 
+            RowBox[{"{", 
+             RowBox[{"muMin", ",", " ", "muMax"}], "}"}]}], "}"}]}], ",", 
+         "\n", "      ", 
+         RowBox[{"PlotRangePadding", " ", "->", " ", "None"}], ",", "\n", 
+         "      ", 
+         RowBox[{"AspectRatio", " ", "->", " ", "0.8"}], ",", "\n", "      ", 
+         RowBox[{"ImageSize", " ", "->", " ", "750"}]}], "\n", "    ", 
+        "]"}]}], ";", "\n", "\n", "    ", 
+      RowBox[{"Legended", "[", "\n", "      ", 
+       RowBox[{"map", ",", "\n", "      ", 
+        RowBox[{"Placed", "[", "\n", "        ", 
+         RowBox[{
+          RowBox[{"SwatchLegend", "[", "\n", "          ", 
+           RowBox[{"colours", ",", "\n", "          ", 
+            RowBox[{"{", "\n", "            ", 
+             
+             RowBox[{"\"\<No positive coexistence equilibrium\>\"", ",", "\n",
+               "            ", "\"\<Positive coexistence, no strictly stable \
+equilibrium\>\"", ",", "\n", 
+              "            ", "\"\<Locally stable coexistence\>\""}], "\n", 
+             "          ", "}"}], ",", "\n", "          ", 
+            RowBox[{"LegendLayout", " ", "->", " ", "\"\<Column\>\""}], ",", 
+            "\n", "          ", 
+            RowBox[{"LabelStyle", " ", "->", " ", 
+             RowBox[{"Directive", "[", 
+              RowBox[{"Black", ",", " ", "15"}], "]"}]}]}], "\n", "        ", 
+           "]"}], ",", "\n", "        ", "Below"}], "\n", "      ", "]"}]}], 
+       "\n", "    ", "]"}]}]}], "\n", "  ", "]"}], ",", "\n", "\n", "  ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "mortality", ",", " ", "0.03", ",", 
+       " ", "\"\<Fixed mortality \[Nu]\>\""}], "}"}], ",", " ", "0.001", ",", 
+     " ", "0.5", ",", " ", "0.001", ",", "\n", "    ", 
+     RowBox[{"Appearance", " ", "->", " ", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "\n", "\n", "  ", "Delimiter", ",", "\n", "\n", "  ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{
+      "etaMin", ",", " ", "0.02", ",", " ", "\"\<Minimum \[Eta]\>\""}], "}"}],
+      ",", " ", "0.001", ",", " ", "2.", ",", "\n", "    ", 
+     RowBox[{"Appearance", " ", "->", " ", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "\n", "  ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"etaMax", ",", " ", "3.", ",", " ", "\"\<Maximum \[Eta]\>\""}], 
+      "}"}], ",", " ", "0.1", ",", " ", "6.", ",", "\n", "    ", 
+     RowBox[{"Appearance", " ", "->", " ", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "\n", "\n", "  ", "Delimiter", ",", "\n", "\n", "  ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"muMin", ",", " ", "0.1", ",", " ", "\"\<Minimum \[Mu]\>\""}], 
+      "}"}], ",", " ", "0.01", ",", " ", "2.", ",", "\n", "    ", 
+     RowBox[{"Appearance", " ", "->", " ", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "\n", "  ", 
+   RowBox[{"{", 
+    RowBox[{
+     RowBox[{"{", 
+      RowBox[{"muMax", ",", " ", "2.", ",", " ", "\"\<Maximum \[Mu]\>\""}], 
+      "}"}], ",", " ", "0.1", ",", " ", "5.", ",", "\n", "    ", 
+     RowBox[{"Appearance", " ", "->", " ", "\"\<Labeled\>\""}]}], "}"}], ",", 
+   "\n", "\n", "  ", 
+   RowBox[{"ControlPlacement", " ", "->", " ", "Left"}], ",", "\n", "  ", 
+   RowBox[{"ContinuousAction", " ", "->", " ", "False"}], ",", "\n", "  ", 
+   RowBox[{"SynchronousUpdating", " ", "->", " ", "False"}]}], "\n", 
+  "]"}]], "Code",
+ CellChangeTimes->{4.0057256319329433`*^9},
+ CellLabel->
+  "In[334]:=",ExpressionUUID->"1fdad653-be35-594a-87f0-01aafadfc4fb"],
+
+Cell[BoxData[
+ TagBox[
+  StyleBox[
+   DynamicModuleBox[{$CellContext`etaMax$$ = 3., $CellContext`etaMin$$ = 
+    0.02, $CellContext`mortality$$ = 0.03, $CellContext`muMax$$ = 
+    2., $CellContext`muMin$$ = 0.1, Typeset`show$$ = True, 
+    Typeset`bookmarkList$$ = {}, Typeset`bookmarkMode$$ = "Menu", 
+    Typeset`animator$$, Typeset`animvar$$ = 1, Typeset`name$$ = 
+    "\"untitled\"", Typeset`specs$$ = {{{
+       Hold[$CellContext`mortality$$], 0.03, "Fixed mortality \[Nu]"}, 0.001, 
+      0.5, 0.001, ControlType -> Manipulator}, {{
+       Hold[$CellContext`etaMin$$], 0.02, "Minimum \[Eta]"}, 0.001, 2., 
+      ControlType -> Manipulator}, {{
+       Hold[$CellContext`etaMax$$], 3., "Maximum \[Eta]"}, 0.1, 6., 
+      ControlType -> Manipulator}, {{
+       Hold[$CellContext`muMin$$], 0.1, "Minimum \[Mu]"}, 0.01, 2., 
+      ControlType -> Manipulator}, {{
+       Hold[$CellContext`muMax$$], 2., "Maximum \[Mu]"}, 0.1, 5., ControlType -> 
+      Manipulator}}, Typeset`size$$ = {
+    525., {261.22324754324745`, 214.91811090859582`}}, Typeset`update$$ = 0, 
+    Typeset`initDone$$, Typeset`skipInitDone$$ = True, 
+    Typeset`keyframeActionsQ$$ = False, Typeset`keyframeList$$ = {}}, 
+    DynamicBox[Manipulate`ManipulateBoxes[
+     1, StandardForm, 
+      "Variables" :> {$CellContext`etaMax$$ = 3., $CellContext`etaMin$$ = 
+        0.02, $CellContext`mortality$$ = 0.03, $CellContext`muMax$$ = 
+        2., $CellContext`muMin$$ = 0.1}, "ControllerVariables" :> {}, 
+      "OtherVariables" :> {
+       Typeset`show$$, Typeset`bookmarkList$$, Typeset`bookmarkMode$$, 
+        Typeset`animator$$, Typeset`animvar$$, Typeset`name$$, 
+        Typeset`specs$$, Typeset`size$$, Typeset`update$$, Typeset`initDone$$,
+         Typeset`skipInitDone$$, Typeset`keyframeActionsQ$$, 
+        Typeset`keyframeList$$}, "Body" :> 
+      Module[{$CellContext`beta$ = 1/2, $CellContext`eps$ = 
+         13/10, $CellContext`delta$ = 2/5, $CellContext`resolution$ = 
+         60, $CellContext`stabilityTolerance$ = 
+         10^(-9), $CellContext`x$, $CellContext`y$, $CellContext`z$, \
+$CellContext`eta$, $CellContext`mu$, $CellContext`symbolicJacobian$, \
+$CellContext`classify$, $CellContext`etaEdges$, $CellContext`muEdges$, \
+$CellContext`etaCentres$, $CellContext`muCentres$, $CellContext`classes$, \
+$CellContext`rectangles$, $CellContext`map$, $CellContext`colours$ = {
+          LightGray, Orange, 
+           Darker[Green, 0.2]}}, If[
+          
+          Or[$CellContext`etaMax$$ <= $CellContext`etaMin$$, \
+$CellContext`muMax$$ <= $CellContext`muMin$$], 
+          Return[
+           Style[
+           "Each maximum must exceed its minimum.", 
+            Red]]]; $CellContext`symbolicJacobian$ = \
+$CellContext`stage3Jacobian[{$CellContext`x$, $CellContext`y$, \
+$CellContext`z$}, {$CellContext`beta$, $CellContext`eps$, \
+$CellContext`delta$, $CellContext`eta$, $CellContext`mu$, \
+$CellContext`mortality$$}]; $CellContext`classify$[
+           Pattern[$CellContext`feeding$, 
+            Blank[]], 
+           Pattern[$CellContext`recruitment$, 
+            Blank[]]] := 
+         Module[{$CellContext`points$, $CellContext`jacobianAtParameters$}, 
+           If[$CellContext`recruitment$ <= $CellContext`mortality$$, 
+             Return[0]]; $CellContext`points$ = Lookup[
+              $CellContext`stage3FixedPoints[$CellContext`beta$, \
+$CellContext`eps$, $CellContext`delta$, $CellContext`feeding$, \
+$CellContext`recruitment$, $CellContext`mortality$$], {
+              "E+", "E-"}]; $CellContext`points$ = Select[
+              N[$CellContext`points$], And[
+               VectorQ[#, And[
+                 NumberQ[#], Im[#] == 0]& ], Min[
+                 Re[#]] > 0]& ]; If[$CellContext`points$ === {}, 
+             Return[0]]; $CellContext`jacobianAtParameters$ = 
+            ReplaceAll[$CellContext`symbolicJacobian$, {$CellContext`eta$ -> \
+$CellContext`feeding$, $CellContext`mu$ -> $CellContext`recruitment$}]; If[
+             AnyTrue[$CellContext`points$, 
+              Function[$CellContext`point$, Max[
+                 Re[
+                  Eigenvalues[
+                   N[
+                    ReplaceAll[$CellContext`jacobianAtParameters$, 
+                    
+                    Thread[{$CellContext`x$, $CellContext`y$, \
+$CellContext`z$} -> $CellContext`point$]]]]]] < \
+-$CellContext`stabilityTolerance$]], 2, 1]]; $CellContext`etaEdges$ = 
+         Subdivide[$CellContext`etaMin$$, $CellContext`etaMax$$, \
+$CellContext`resolution$]; $CellContext`muEdges$ = 
+         Subdivide[$CellContext`muMin$$, $CellContext`muMax$$, \
+$CellContext`resolution$]; $CellContext`etaCentres$ = Map[Mean, 
+           Partition[$CellContext`etaEdges$, 2, 1]]; $CellContext`muCentres$ = 
+         Map[Mean, 
+           Partition[$CellContext`muEdges$, 2, 1]]; $CellContext`classes$ = 
+         Table[
+           $CellContext`classify$[
+            Part[$CellContext`etaCentres$, $CellContext`i], 
+            
+            Part[$CellContext`muCentres$, $CellContext`j]], {$CellContext`j, \
+$CellContext`resolution$}, {$CellContext`i, $CellContext`resolution$}]; \
+$CellContext`rectangles$ = Table[{
+            
+            Part[$CellContext`colours$, 1 + 
+             Part[$CellContext`classes$, $CellContext`j, $CellContext`i]], 
+            Rectangle[{
+              Part[$CellContext`etaEdges$, $CellContext`i], 
+              Part[$CellContext`muEdges$, $CellContext`j]}, {
+              Part[$CellContext`etaEdges$, $CellContext`i + 1], 
+              
+              Part[$CellContext`muEdges$, $CellContext`j + 
+               1]}]}, {$CellContext`j, $CellContext`resolution$}, \
+{$CellContext`i, $CellContext`resolution$}]; $CellContext`map$ = Graphics[{
+            EdgeForm[None], $CellContext`rectangles$}, Frame -> True, Axes -> 
+           False, FrameLabel -> {
+             Style["Ladybird feeding half-saturation, \[Eta]", 26, Bold], 
+             Style["Ladybird recruitment, \[Mu]", 26, Bold]}, FrameTicksStyle -> 
+           Directive[Black, 22], FrameStyle -> Directive[Black, 
+             AbsoluteThickness[1.5]], 
+           PlotRange -> {{$CellContext`etaMin$$, $CellContext`etaMax$$}, \
+{$CellContext`muMin$$, $CellContext`muMax$$}}, PlotRangePadding -> None, 
+           AspectRatio -> 0.8, ImageSize -> 750]; Legended[$CellContext`map$, 
+          Placed[
+           
+           SwatchLegend[$CellContext`colours$, {
+            "No positive coexistence equilibrium", 
+             "Positive coexistence, no strictly stable equilibrium", 
+             "Locally stable coexistence"}, LegendLayout -> "Column", 
+            LabelStyle -> Directive[Black, 15]], Below]]], 
+      "Specifications" :> {{{$CellContext`mortality$$, 0.03, 
+          "Fixed mortality \[Nu]"}, 0.001, 0.5, 0.001, Appearance -> 
+         "Labeled"}, 
+        Delimiter, {{$CellContext`etaMin$$, 0.02, "Minimum \[Eta]"}, 0.001, 
+         2., Appearance -> 
+         "Labeled"}, {{$CellContext`etaMax$$, 3., "Maximum \[Eta]"}, 0.1, 6., 
+         Appearance -> "Labeled"}, 
+        Delimiter, {{$CellContext`muMin$$, 0.1, "Minimum \[Mu]"}, 0.01, 2., 
+         Appearance -> 
+         "Labeled"}, {{$CellContext`muMax$$, 2., "Maximum \[Mu]"}, 0.1, 5., 
+         Appearance -> "Labeled"}}, 
+      "Options" :> {
+       ControlPlacement -> Left, ContinuousAction -> False, 
+        SynchronousUpdating -> False}, "DefaultOptions" :> {}],
+     ImageSizeCache->{
+      780.1035467609129, {255.16209031668495`, 259.17444391640834`}},
+     SingleEvaluation->True],
+    Deinitialization:>None,
+    DynamicModuleValues:>{},
+    SynchronousInitialization->True,
+    UndoTrackedVariables:>{Typeset`show$$, Typeset`bookmarkMode$$},
+    UnsavedVariables:>{Typeset`initDone$$},
+    UntrackedVariables:>{Typeset`size$$}], "Manipulate",
+   Deployed->True,
+   StripOnInput->False],
+  Manipulate`InterpretManipulate[1]]], "Output",
+ CellChangeTimes->{4.0057256327854958`*^9},
+ CellLabel->
+  "Out[334]=",ExpressionUUID->"64a552f4-e859-c444-aa04-85f232439883"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+},
+WindowSize->{1141.2, 640.8},
+WindowMargins->{{0, Automatic}, {Automatic, 0}},
+Magnification:>0.7 Inherited,
+FrontEndVersion->"15.0 for Microsoft Windows (64-bit) (July 2, 2026)",
+StyleDefinitions->"Default.nb",
+ExpressionUUID->"d8e4a564-740b-414d-aaa4-412b5fdb2e4e"
+]
+(* End of Notebook Content *)
+
+(* Internal cache information *)
+(*CellTagsOutline
+CellTagsIndex->{}
+*)
+(*CellTagsIndex
+CellTagsIndex->{}
+*)
+(*NotebookFileOutline
+Notebook[{
+Cell[CellGroupData[{
+Cell[576, 22, 177, 3, 67, "Title",ExpressionUUID->"8c1fdcb6-49f0-e846-9cd9-f045de5d47ea"],
+Cell[CellGroupData[{
+Cell[778, 29, 565, 11, 82, "Subsubsection",ExpressionUUID->"3a1b4e1e-c2ec-894a-b476-ed518e93ce67"],
+Cell[1346, 42, 2653, 71, 170, "Code",ExpressionUUID->"11beee26-314b-6d48-98ff-c2798f1dc8c7"]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[4036, 118, 321, 7, 30, "Subsubsection",ExpressionUUID->"91091a26-881c-9345-9ce4-5dccffa2d635"],
+Cell[CellGroupData[{
+Cell[4382, 129, 13078, 294, 1203, "Code",ExpressionUUID->"f8b3a9a9-6136-ad44-aa5d-be9ba3880a98"],
+Cell[17463, 425, 4506, 99, 553, "Output",ExpressionUUID->"d6133fe2-a292-4746-904c-6030602ffd16"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[22018, 530, 347, 7, 30, "Subsubsection",ExpressionUUID->"5ececd1b-4d57-344a-8dfb-3bea21dc64a8"],
+Cell[CellGroupData[{
+Cell[22390, 541, 17192, 406, 1338, "Code",ExpressionUUID->"ae6c6d83-4919-6b4f-9ba3-c693e0e04e18"],
+Cell[39585, 949, 16083, 442, 443, "Output",ExpressionUUID->"f60ee574-dbd7-8e43-8d35-d3a64727aa70"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[55717, 1397, 920, 15, 100, "Subsubsection",ExpressionUUID->"b5b5b032-d349-1b4a-9dd8-1cac0fa9a871"],
+Cell[CellGroupData[{
+Cell[56662, 1416, 14477, 322, 1338, "Code",ExpressionUUID->"814c9d93-60c9-d141-b12b-da3715901b60"],
+Cell[71142, 1740, 2117, 45, 285, "Output",ExpressionUUID->"a0f2d4c7-d384-ee4c-ba4f-e10bab58aed6"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[73308, 1791, 401, 8, 30, "Subsubsection",ExpressionUUID->"f518e8c6-36de-c646-b4f9-30124a3a6307"],
+Cell[CellGroupData[{
+Cell[73734, 1803, 13391, 283, 1289, "Code",ExpressionUUID->"edfef5a4-555a-be47-a1df-f21cd3052b63"],
+Cell[87128, 2088, 707, 14, 546, "Output",ExpressionUUID->"7db69485-8370-d54f-991d-62fca798b4a3"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[87884, 2108, 913, 14, 82, "Subsubsection",ExpressionUUID->"b7cd8fef-ef86-b542-a81f-dc21f3a0f8c5"],
+Cell[CellGroupData[{
+Cell[88822, 2126, 21340, 484, 1879, "Code",ExpressionUUID->"5dfa2e91-975b-0247-b9c8-bd8e53965bc3"],
+Cell[110165, 2612, 11769, 234, 446, "Output",ExpressionUUID->"f4be8c55-a5c0-4947-950c-8011ae00b1ae"]
+}, Open  ]]
+}, Open  ]],
+Cell[CellGroupData[{
+Cell[121983, 2852, 478, 9, 48, "Subsubsection",ExpressionUUID->"079f5522-af59-f54c-a570-db95d138cee5"],
+Cell[CellGroupData[{
+Cell[122486, 2865, 14854, 326, 1645, "Code",ExpressionUUID->"1fdad653-be35-594a-87f0-01aafadfc4fb"],
+Cell[137343, 3193, 7953, 151, 536, "Output",ExpressionUUID->"64a552f4-e859-c444-aa04-85f232439883"]
+}, Open  ]]
+}, Open  ]]
+}, Open  ]]
+}
+]
+*)
+
